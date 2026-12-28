@@ -1,12 +1,12 @@
-// Runner Tip｜模式切換（跑者訓練／跑者傷痛）與右側面板：類別、部位、搜尋、清單、詳情
-let mode=null,q='';                                    // mode：run 跑者訓練、inj 跑者傷痛
-let runCat='warm',runSel=null;                         // 跑者訓練：類別、播放中的動作
-let injSel=null,injReg=null,injMus=null,itab='run';    // 跑者傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
+// Runner Tip｜模式切換（訓練／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
+let mode=null,q='';                                    // mode：run 訓練、inj 傷痛
+let runCat='warm',runSel=null;                         // 訓練：類別、播放中的動作
+let injSel=null,injReg=null,injMus=null,itab='run';    // 傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
 const listEl=document.getElementById('list'),chipsEl=document.getElementById('chips'),h2El=document.getElementById('chipsTitle'),qEl=document.getElementById('q');
 const appEl=document.getElementById('app'),modeEl=document.querySelector('.mode');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chip=(k,id,name,on)=>`<button class="chip" data-${k}="${id}" aria-pressed="${on}">${esc(name)}</button>`;
-function renderChips(){const run=mode==='run';h2El.textContent=run?'跑者訓練':'跑者傷痛';qEl.hidden=run;
+function renderChips(){const run=mode==='run';h2El.textContent=run?'訓練':'傷痛';qEl.hidden=run;
   chipsEl.innerHTML=run?RUN.map(c=>chip('r',c.id,c.name,c.id===runCat)).join('')
     :INJ_REGION.filter(r=>INJ.some(x=>x.region===r[0])).map(r=>chip('g',r[0],r[1],r[0]===injReg)).join('')}
 // 3D 上要亮黃色的肌群
@@ -15,12 +15,12 @@ function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
 const setHash=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}};
 function resetSearch(){injReg=null;injMus=null;q='';qEl.value=''}
 
-// ---------- 跑者訓練 ----------
+// ---------- 訓練 ----------
 function renderRun(){const c=RUN.find(x=>x.id===runCat);
   listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p><p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操；重訓另外排在非高強度日。</p></div>
   <ul class="runlist">${c.items.map(t=>{const on=t[2]===runSel,ex=EX[t[2]];
     return `<li class="exi${on?' on':''}"><button class="ex" data-ex="${t[2]}" aria-current="${on}"><span class="exn">${esc(t[0])}<span class="dose">${esc(t[1])}</span></span><span class="play">${on?'播放中':'▶ 示範'}</span></button>${on&&ex?`<ol class="runcue">${ex.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</li>`}).join('')}</ul>`}
-// 跑者訓練：選一個動作，左邊大畫面播示範
+// 訓練：選一個動作，左邊大畫面播示範
 function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id);if(!t)return;runSel=id;renderRun();
   if(window.__runShow)window.__runShow(t[3],t[2],t[0],t[1])}
 
@@ -56,14 +56,14 @@ function pickMuscle(id){const m=injMus===id?null:id;resetSearch();injMus=m;injSe
 function pickSpot(id){injSel=null;if(!listed(INJ_BY[id]))resetSearch();renderChips();openInj(id)}
 // 「重設」按鈕
 function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips();renderInj()}
-// 依網址開啟：#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是跑者訓練
+// 依網址開啟：#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是訓練
 function fromHash(){const h=location.hash.slice(1);
   if(h==='injuries'){setMode('inj');return}
   const id=h.replace(/^inj\//,'');  // 也接受酸痛地圖的舊網址 #inj/傷痛id
   if(INJ_BY[id]){if(injSel===id&&mode==='inj')return;resetSearch();injSel=id;itab='run';if(mode==='inj'){renderChips();openInj(id,true)}else setMode('inj');return}
   if(!mode)setMode('run')}
 
-// ---------- 跑者傷痛 ----------
+// ---------- 傷痛 ----------
 const REG_NAME=Object.fromEntries(INJ_REGION),norm=t=>String(t).toLowerCase().replace(/[\s’'()（）\-]/g,'');
 const injText=x=>norm([x.zh,x.en,...(x.alias||[]),REG_NAME[x.region],INJ_SIDE[x.side]||''].join('|'));
 // 目前清單裡有沒有這種傷痛（清單和 3D 痛點共用同一個條件）

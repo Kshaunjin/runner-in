@@ -1,4 +1,4 @@
-// Runner Tip｜跑者傷痛資料（29 種）
+// Runner Tip｜傷痛資料（29 種）
 // 欄位說明見專案文件「跑者傷痛圖鑑-功能規劃」。
 // muscles：muscles.js 的肌群 id；rec / ms / tr：示範 id（exercises.js、recovery.js、machines.js、massage.js），也可放純文字提醒。
 // run.light：green 可照常、yellow 減量、red 先停跑。med:true 的傷痛只顯示症狀、何時就醫與容易混淆，其餘交給醫師或物理治療師。

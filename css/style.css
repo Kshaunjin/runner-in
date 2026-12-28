@@ -124,7 +124,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
   .hint{display:none}
 }
 @media(max-width:600px){.runhost{top:92px;bottom:62px}.mode button{height:34px;padding:0 13px;font-size:14px}.rview button,.rctl button{height:34px;padding:0 11px;font-size:13px}.tools button{height:34px;padding:0 11px;font-size:13px}.brand p{display:none}}
-/* 跑者傷痛模式 */
+/* 傷痛模式 */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dot.l-green{background:#2fa866;opacity:1}.dot.l-yellow{background:#e0a21b;opacity:1}.dot.l-red{background:#e5484d;opacity:1}
 .injrow .dot{width:12px;height:12px}

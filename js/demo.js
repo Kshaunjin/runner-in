@@ -1,5 +1,5 @@
 // Runner Tip｜動作示範：可動人形、姿勢內插、貼地計算、道具；
-// 可以顯示在彈出視窗（跑者傷痛模式），也可以直接顯示在左邊大畫面（跑者訓練模式）
+// 可以顯示在彈出視窗（傷痛模式），也可以直接顯示在左邊大畫面（訓練模式）
 if(HAS3D){
 const dlg=document.getElementById('dlg'),dstage=document.getElementById('dstage');
 let D=null,dOpen=false,inStage=false,lastFocus=null;
@@ -198,7 +198,7 @@ dP.addEventListener('click',()=>{const p=dP.textContent==='暫停';D.setPlay(!p)
 dS.addEventListener('click',()=>{const s=dS.getAttribute('aria-pressed')!=='true';D.setSpeed(s?.45:1);dS.setAttribute('aria-pressed',String(s))});
 dlg.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>D&&D.frame(b.dataset.c,true)));
 window.__demoOpen=()=>dOpen||inStage;
-// ---------- 跑者訓練模式：示範直接播在左邊大畫面 ----------
+// ---------- 訓練模式：示範直接播在左邊大畫面 ----------
 const rHost=document.getElementById('runHost'),rN=document.getElementById('rN'),rD=document.getElementById('rD'),rP=document.getElementById('rP'),rS=document.getElementById('rS');
 window.__runMode=on=>{inStage=on;if(!D)D=buildDemo();
   if(on){D.mount(rHost);D.start()}else D.mount(dstage)};
