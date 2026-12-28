@@ -1,6 +1,6 @@
-// Runner Tip｜模式切換（動作／訓練／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
-let mode=null,q='';                                    // mode：move 動作、run 訓練、inj 傷痛
-const CATS={move:['warm','drill','cool'],run:['str']};  // 動作、訓練各有哪些類別（runner.js 的 RUN）
+// Runner Tip｜模式切換（動作／重訓／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
+let mode=null,q='';                                    // mode：move 動作、run 重訓、inj 傷痛
+const CATS={move:['warm','drill','cool'],run:['str']};  // 動作、重訓各有哪些類別（runner.js 的 RUN）
 const lastCat={move:'warm',run:'str'},lastEx={};        // 記住每個模式選的類別、每個類別播放的動作
 let runCat='warm',runSel=null;                         // 目前的類別、播放中的動作
 let injSel=null,injReg=null,injMus=null,itab='run';    // 傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
@@ -8,7 +8,7 @@ const listEl=document.getElementById('list'),chipsEl=document.getElementById('ch
 const appEl=document.getElementById('app'),modeEl=document.querySelector('.mode');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chip=(k,id,name,on)=>`<button class="chip" data-${k}="${id}" aria-pressed="${on}">${esc(name)}</button>`;
-function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'訓練',inj:'傷痛'}[mode];qEl.hidden=!!cats;
+function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'重訓',inj:'傷痛'}[mode];qEl.hidden=!!cats;
   chipsEl.innerHTML=cats?(cats.length>1?RUN.filter(c=>cats.includes(c.id)).map(c=>chip('r',c.id,c.name,c.id===runCat)).join(''):'')
     :INJ_REGION.filter(r=>INJ.some(x=>x.region===r[0])).map(r=>chip('g',r[0],r[1],r[0]===injReg)).join('')}
 // 3D 上要亮黃色的肌群
@@ -17,9 +17,9 @@ function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
 const setHash=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}};
 function resetSearch(){injReg=null;injMus=null;q='';qEl.value=''}
 
-// ---------- 動作、訓練 ----------
+// ---------- 動作、重訓 ----------
 function renderRun(){const c=RUN.find(x=>x.id===runCat);
-  listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p>${mode==='move'?'<p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操。重訓請看「訓練」。</p>':''}</div>
+  listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p>${mode==='move'?'<p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操。肌力動作請看「重訓」。</p>':''}</div>
   <ul class="runlist">${c.items.map(t=>{const on=t[2]===runSel,ex=EX[t[2]];
     return `<li class="exi${on?' on':''}"><button class="ex" data-ex="${t[2]}" aria-current="${on}"><span class="exn">${esc(t[0])}<span class="dose">${esc(t[1])}</span></span><span class="play">${on?'播放中':'▶ 示範'}</span></button>${on&&ex?`<ol class="runcue">${ex.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</li>`}).join('')}</ul>`}
 // 選一個動作，左邊大畫面播示範
