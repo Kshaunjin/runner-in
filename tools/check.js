@@ -1,9 +1,9 @@
 // Runner Tip｜資料檢查：node tools/check.js
-// 檢查必填欄位、肌群 id、示範 id、容易混淆的傷痛 id；有錯誤時以非 0 結束。
+// 檢查必填欄位、肌群 id、示範 id、容易混淆的傷痛 id、跑法資料；有錯誤時以非 0 結束。
 const fs=require('fs'),path=require('path');
 const dir=path.join(__dirname,'..','js');
-let src='';for(const f of['muscles','exercises','recovery','machines','massage','runner','injuries'])src+=fs.readFileSync(path.join(dir,f+'.js'),'utf8')+'\n';
-const {M,EX,RUN,INJ,INJ_REGION,VIEW}=new Function(src+';return {M,EX,RUN,INJ,INJ_REGION,VIEW}')();
+let src='';for(const f of['muscles','exercises','recovery','machines','massage','runner','runs','injuries'])src+=fs.readFileSync(path.join(dir,f+'.js'),'utf8')+'\n';
+const {M,EX,RUN,RUNS,RUNS_GROUP,INJ,INJ_REGION,VIEW}=new Function(src+';return {M,EX,RUN,RUNS,RUNS_GROUP,INJ,INJ_REGION,VIEW}')();
 const mus=new Set(M.map(m=>m.id)),regions=new Set(INJ_REGION.map(r=>r[0])),ids=new Set(INJ.map(x=>x.id));
 const errs=[],err=(id,msg)=>errs.push(`${id}: ${msg}`);
 const need=['id','zh','en','region','tier','muscles','sum','sym','red','run','diff','src','rev'],needFull=['cause','test','rec','ms','tr','back','prevent'];
@@ -27,7 +27,19 @@ for(const x of INJ){
   if(!x.rev||!('by' in x.rev)||!('date' in x.rev))err(x.id,'rev 需有 by 與 date');
 }
 for(const c of RUN)for(const i of c.items){if(!EX[i[2]])err('RUN/'+c.id,`示範不存在：${i[2]}`);if(!mus.has(i[3]))err('RUN/'+c.id,`肌群不存在：${i[3]}`)}
+const seenRun=new Set();
+for(const x of RUNS){const id='RUNS/'+x.id;
+  if(seenRun.has(x.id)||!/^[a-z0-9-]+$/.test(x.id))err(id,'id 重複或格式不正確');seenRun.add(x.id);
+  for(const k of['zh','en','alias','sum','rpe','talk','goal','how','plan','shape','spd','wrong','inj','src','rev'])if(x[k]==null||x[k]===''||(Array.isArray(x[k])&&!x[k].length&&k!=='inj'))err(id,`缺少 ${k}`);
+  if(!RUNS_GROUP.some(g=>g[0]===x.group))err(id,`類別不存在：${x.group}`);
+  if(!x.plan||!x.plan.easy||!x.plan.adv)err(id,'plan 需有 easy 與 adv');
+  if(!x.rpe||x.rpe.length!==2||x.rpe[0]>x.rpe[1]||x.rpe.some(n=>n<0||n>10))err(id,'rpe 要在 0–10 之間');
+  for(const s of x.shape||[])if(s.length!==2||!(s[0]>0)||s[1]<0||s[1]>10)err(id,'shape 格式應為 [分鐘, 0–10]');
+  if(Math.max(...x.shape.map(s=>s[1]))>x.rpe[1]&&x.id!=='easy')err(id,'強度圖超過用力程度上限');
+  for(const i of x.inj||[])if(!ids.has(i))err(id,`傷痛不存在：${i}`);
+  for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');
+}
 const used=new Set([...RUN.flatMap(c=>c.items.map(i=>i[2])),...INJ.flatMap(x=>[...(x.rec||[]),...(x.ms||[]),...(x.tr||[])])]);
 const idle=Object.keys(EX).filter(k=>!used.has(k));if(idle.length)console.log('沒有用到的示範：'+idle.join('、'));
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} 個錯誤`);process.exit(1)}
-console.log(`通過：訓練動作 ${RUN.reduce((n,c)=>n+c.items.length,0)} 個，${INJ.length} 種傷痛，0 個錯誤`);
+console.log(`通過：示範動作 ${RUN.reduce((n,c)=>n+c.items.length,0)} 個，${RUNS.length} 種跑法，${INJ.length} 種傷痛，0 個錯誤`);
