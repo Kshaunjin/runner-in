@@ -159,3 +159,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 /* 3D 痛點的文字標籤 */
 .app.inj .tag b{text-shadow:0 0 12px rgba(255,45,70,.9)}.app.inj .tag{transform:translate(22px,-50%)}.app.inj .tag::before{display:none}
 .chips:empty{display:none}
+/* 版面：模式切換在右上，視角按鈕在右下；暫停／慢速先隱藏（index.html 的 rctl 拿掉 hidden 就會回來） */
+.mode{position:absolute;right:14px;top:14px;z-index:3;margin:0}
+.rview{top:auto;bottom:14px}
+.rctl[hidden]{display:none}
+.rbar{right:240px}
+.tools{top:auto;bottom:14px}
+.face{bottom:60px}
+@media(max-width:600px){
+  .runhost{top:56px;bottom:60px}
+  .rbar{right:200px}.rinfo b{font-size:18px}
+  .brand{left:14px}.brand h1{font-size:21px;line-height:42px}.brand{top:14px}
+  .face{bottom:56px}
+}
+.hint{max-width:calc(100% - 330px)}
