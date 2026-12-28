@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runner IN</title>
+<meta name="claude:search" content="Runner IN：跑者用的訓練與傷痛查詢頁。跑者訓練有暖身、馬克操、收操、重訓的 3D 人形示範；跑者傷痛收錄 15 種常見跑步傷痛的中英文名稱、症狀、就醫警訊、恢復方法與回跑進程，可依部位或名稱搜尋。Running warm-up, drills, stretching, strength and running injury guide with a 3D hologram body.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <section class="stage" id="stage" aria-label="3D 人體模型">
+    <div class="brand"><h1>Runner IN</h1><p>跑前跑後怎麼練，痛了怎麼辦</p>
+      <nav class="mode" aria-label="模式"><button data-mode="run" aria-pressed="false">跑者訓練</button><button data-mode="inj" aria-pressed="false">跑者傷痛</button></nav></div>
+    <div class="runstage" id="runstage">
+      <div class="runhost" id="runHost"></div>
+      <div class="rview"><button data-c="front">正面</button><button data-c="side">側面</button><button data-c="3q">斜角</button></div>
+      <div class="rbar"><div class="rinfo"><b id="rN"></b><span id="rD"></span></div><div class="rctl"><button id="rP">暫停</button><button id="rS" aria-pressed="false">慢速</button></div></div>
+    </div>
+    <div class="tools">
+      <button data-v="front">正面</button><button data-v="back">背面</button><button data-v="side">側面</button><button id="reset">重設</button>
+    </div>
+    <div class="tag" id="tag"><b></b><span></span></div>
+    <div class="tip" id="tip"></div>
+    <div class="hint">拖曳旋轉 · 滾輪縮放 · 點肌肉列出相關傷痛</div>
+    <div class="face" id="face" data-f="front" aria-live="polite">正面</div>
+    <div class="err" id="err">3D 模型載入中…</div>
+  </section>
+  <aside class="panel">
+    <h2 id="chipsTitle">跑者訓練</h2>
+    <div class="chips" id="chips"></div>
+    <input id="q" type="search" placeholder="搜尋傷痛：中文、英文或縮寫，如 ITBS" aria-label="搜尋傷痛">
+    <div id="list"></div>
+    <p class="note">內容為一般運動保健資訊，不能取代診斷。若出現腫脹、瘀青、夜間持續痛、麻木無力，或疼痛超過 2 週沒有改善，請就醫或找物理治療師評估。</p>
+  </aside>
+</div>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dT">
+  <div class="dbox">
+    <div class="dstage" id="dstage"><div class="dview"><button data-c="front">正面</button><button data-c="side">側面</button><button data-c="back">背面</button><button data-c="3q">斜角</button></div><p class="dhint">拖曳可旋轉、縮放</p></div>
+    <div class="dinfo">
+      <button class="dx" id="dx" aria-label="關閉">✕</button>
+      <p class="dm" id="dM"></p>
+      <h3 id="dT"></h3>
+      <p class="dd" id="dD"></p>
+      <h4>動作重點</h4>
+      <ol id="dC"></ol>
+      <div class="dctl"><button id="dP">暫停</button><button id="dS" aria-pressed="false">慢速</button></div>
+      <p class="dn"><span id="dN">橘色是這個動作主要訓練的肌群。</span>示範人形為簡化模型，動作角度僅供參考；做動作時若疼痛加劇，請停下來。</p>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/muscles.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/recovery.js"></script>
+<script src="js/massage.js"></script>
+<script src="js/injuries.js"></script>
+<script src="js/machines.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/holo.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

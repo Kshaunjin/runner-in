@@ -1,0 +1,56 @@
+# Runner IN
+
+給跑者的訓練與傷痛查詢網頁：跑前跑後怎麼練，痛了怎麼辦。動作都有 3D 人形示範。
+
+線上版（開啟 GitHub Pages 後）：https://kshaunjin.github.io/runner-in/
+
+> 內容為一般運動保健與衛教資訊，不能取代醫師或物理治療師的評估。傷痛內容目前仍在審稿中。
+
+## 功能
+
+- **跑者訓練**：暖身、馬克操、收操、重訓共 40 個動作。點選後左邊大畫面播放示範，可暫停、慢速、切換視角，清單會展開動作重點。
+- **跑者傷痛**：15 種常見跑步傷痛，有中英文名稱、症狀、原因、自我檢查、就醫警訊與參考來源；分頁列出可以跑嗎、恢復方法、徒手按摩、重訓加強、回跑進程。3 種疲勞性骨折只提供就醫相關內容。
+- **找傷痛的方式**：依部位、搜尋（中文、英文、別名、縮寫），或直接點 3D 人體上的肌群。
+- **可分享的網址**：`#傷痛id` 直接打開該傷痛，例如 `#itbs`；`#injuries` 打開傷痛清單。
+
+全身肌群的痠痛查詢在另一個專案：[酸痛地圖](https://github.com/Kshaunjin/sore-map)。
+
+## 專案結構
+
+```
+runner-in/
+├── index.html
+├── css/style.css
+├── js/
+│   ├── muscles.js      跑者會用到的 17 個肌群：3D 位置、鏡頭、相關動作的組數
+│   ├── exercises.js    重訓動作示範
+│   ├── recovery.js     恢復動作示範（伸展、滾筒、按摩球）
+│   ├── massage.js      徒手按摩示範
+│   ├── injuries.js     跑者傷痛資料
+│   ├── machines.js     器械動作示範
+│   ├── runner.js       跑者訓練清單，以及暖身、馬克操的示範
+│   ├── ui.js           模式切換、清單、搜尋、詳情
+│   ├── holo.js         共用 3D 工具
+│   ├── scene.js        主畫面 3D 人體
+│   ├── demo.js         動作示範引擎
+│   └── main.js         啟動
+└── tools/check.js      資料檢查
+```
+
+`index.html` 裡 script 的順序有相依關係，調整前要注意。純前端、不需建置，用瀏覽器打開 `index.html` 即可；[three.js](https://threejs.org/) r147 從 CDN 載入。
+
+## 修改內容
+
+改完資料後先執行檢查，會核對必填欄位，以及引用的肌群、示範和傷痛是否存在：
+
+```bash
+node tools/check.js
+```
+
+- **訓練動作**（`js/runner.js` 的 `RUN`）：`['名稱', '建議量', '示範id', '主要肌群id']`
+- **傷痛**（`js/injuries.js` 的 `INJ`）：`muscles` 填肌群 id，`rec`／`ms`／`tr` 填示範 id 或純文字，`run.light` 填 `green`／`yellow`／`red`；`med: true` 只顯示就醫相關內容。審稿後填 `rev`，頁面上的「內容審稿中」就會消失。
+- **示範動作**：關節代號、道具與座標的完整說明見[酸痛地圖的 README](https://github.com/Kshaunjin/sore-map#readme)，兩個專案格式相同。
+
+## 部署到 GitHub Pages
+
+**Settings → Pages**，Source 選 **Deploy from a branch**，Branch 選 **main**、資料夾 **/ (root)**。
