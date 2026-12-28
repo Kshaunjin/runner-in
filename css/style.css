@@ -198,4 +198,4 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
   .app.runs .runhost{bottom:130px}
 }
 @media(max-width:360px){.brand h1{font-size:17px}}
-@media(max-width:335px){.brand h1{display:none}.shape{bottom:84px}.app.runs .runhost{bottom:150px}}
+@media(max-width:335px){.brand h1,.app.runs .rinfo span{display:none}}
