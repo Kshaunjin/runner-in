@@ -1,4 +1,4 @@
-// Runner IN｜模式切換（跑者訓練／跑者傷痛）與右側面板：類別、部位、搜尋、清單、詳情
+// Runner Tip｜模式切換（跑者訓練／跑者傷痛）與右側面板：類別、部位、搜尋、清單、詳情
 let mode=null,q='';                                    // mode：run 跑者訓練、inj 跑者傷痛
 let runCat='warm',runSel=null;                         // 跑者訓練：類別、播放中的動作
 let injSel=null,injReg=null,injMus=null,itab='run';    // 跑者傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
@@ -48,10 +48,12 @@ chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)ret
   if(b.dataset.r){runCat=b.dataset.r;renderChips();runPick(RUN.find(c=>c.id===runCat).items[0][2]);return}
   injReg=injReg===b.dataset.g?null:b.dataset.g;injMus=null;
   if(injSel&&injReg&&INJ_BY[injSel].region!==injReg){injSel=null;setHash('#injuries')}
-  renderChips();renderInj();if(window.__focus&&!injSel)window.__focus(null)});
+  renderChips();renderInj();if(!injSel&&window.__focus){if(injReg)window.__focusRegion(injReg);else window.__focus(null)}});
 qEl.addEventListener('input',()=>{q=qEl.value.trim();renderInj()});
 // 點 3D 肌群：列出相關傷痛；再點一次取消
 function pickMuscle(id){const m=injMus===id?null:id;resetSearch();injMus=m;injSel=null;setHash('#injuries');renderChips();renderInj();if(window.__focus)window.__focus(m,true)}
+// 點 3D 痛點：直接打開那種傷痛
+function pickSpot(id){injSel=null;if(!listed(INJ_BY[id]))resetSearch();renderChips();openInj(id)}
 // 「重設」按鈕
 function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips();renderInj()}
 // 依網址開啟：#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是跑者訓練
@@ -63,7 +65,9 @@ function fromHash(){const h=location.hash.slice(1);
 
 // ---------- 跑者傷痛 ----------
 const REG_NAME=Object.fromEntries(INJ_REGION),norm=t=>String(t).toLowerCase().replace(/[\s’'()（）\-]/g,'');
-const injText=x=>norm([x.zh,x.en,...(x.alias||[]),REG_NAME[x.region]].join('|'));
+const injText=x=>norm([x.zh,x.en,...(x.alias||[]),REG_NAME[x.region],INJ_SIDE[x.side]||''].join('|'));
+// 目前清單裡有沒有這種傷痛（清單和 3D 痛點共用同一個條件）
+const listed=x=>q?injText(x).includes(norm(q)):(!injReg||x.region===injReg)&&(!injMus||x.muscles.includes(injMus));
 // 示範要亮哪個肌群：找這個傷痛的肌群裡，自己資料就有這個動作的那一個
 const musFor=(x,id)=>x.muscles.find(m=>id in byId[m].ex)||x.muscles[0];
 // 重訓動作沿用肌群資料裡的組數次數
@@ -96,8 +100,7 @@ function injDetail(x){
   <h4>容易混淆</h4><ul>${x.diff.map(([id,t])=>INJ_BY[id]?`<li><button class="injlink" data-inj="${id}">${esc(INJ_BY[id].zh)}</button>：${esc(t)}</li>`:'').join('')}</ul>
   <h4>參考來源</h4><ul class="srcs">${x.src.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul><p class="rev">${rev}</p></div>`}
 function renderInj(){
-  const k=norm(q);
-  const items=INJ.filter(x=>q?injText(x).includes(k):(!injReg||x.region===injReg)&&(!injMus||x.muscles.includes(injMus)));
+  const items=INJ.filter(listed);
   const top=(injMus&&!q?`<div class="injfilter">與「${esc(byId[injMus].zh)}」相關的傷痛<button data-clear>清除</button></div>`:'')+
     `<p class="lightlegend">${['green','yellow','red'].map(l=>`<span>${lightDot(l)}<span aria-hidden="true">${INJ_LIGHT[l]}</span></span>`).join('')}</p>`;
   if(!items.length){listEl.innerHTML=top+`<p class="empty">找不到符合的傷痛，換個關鍵字試試（中文、英文或縮寫都可以）。</p>`;return}
@@ -106,6 +109,6 @@ function renderInj(){
 function openInj(id,keep){
   if(!keep){const was=injSel;injSel=injSel===id?null:id;if(injSel!==was)itab='run'}
   renderInj();const x=INJ_BY[injSel];
-  if(window.__focus)window.__focus(x?x.muscles[0]:null,!x);
+  if(x){if(window.__focusInj)window.__focusInj(x)}else if(window.__focus)window.__focus(null,true);
   setHash(x?'#'+x.id:'#injuries');
   if(x)requestAnimationFrame(()=>{const r=listEl.querySelector(`.row[data-inj="${x.id}"]`);if(r)r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}

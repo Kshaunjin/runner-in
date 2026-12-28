@@ -1,4 +1,4 @@
-// Runner IN｜跑者訓練：暖身、馬克操、收操、重訓
+// Runner Tip｜跑者訓練：暖身、馬克操、收操、重訓
 // RUN：每個類別有 id、名稱、說明 intro、動作 items：['名稱','建議量','示範id','主要肌群id']。
 // 示範沿用 exercises.js / recovery.js 的動作，暖身與馬克操的新動作定義在下方 EX。
 const RUN=[

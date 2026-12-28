@@ -1,4 +1,4 @@
-// Runner IN｜主畫面 3D 人體：身體、肌肉、選取、鏡頭與視角提示
+// Runner Tip｜主畫面 3D 人體：身體、肌肉、選取、鏡頭與視角提示
 
 const stage=document.getElementById('stage'),err=document.getElementById('err');
 if(!HAS3D){err.style.display='grid';err.textContent='3D 模型無法載入，右側清單仍可使用。';}
@@ -64,6 +64,26 @@ for(const m of M){
   m.ctr=ctr.multiplyScalar(1/m.p.length);
 }
 
+// 痛點標記：清單顯示所有（或符合篩選的）痛點，打開傷痛後只亮那一種
+const spots=[],spG=new THREE.SphereGeometry(1,16,12),rgG=new THREE.RingGeometry(.82,1,36);
+for(const x of INJ){const c=new THREE.Vector3();
+  for(const p of x.spot){c.add(new THREE.Vector3(...p));
+    for(const s of[1,-1]){const g=new THREE.Group();g.position.set(s*p[0],p[1],p[2]);
+      const mk=(geo,o)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#ff2d46',transparent:true,opacity:o,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=5;g.add(m);return m};
+      // 朝外的方向：足部以腳掌中心、軀幹以身體中線、腿以腿的中線為準，用來判斷痛點是不是在看得到的這一面
+      const ax=x.region==='foot'?[s*.1,.035,.04]:x.region==='trunk'?[0,p[1],0]:[s*(x.region==='hip'&&p[1]>.9?.05:.1),p[1],0];
+      const out=g.position.clone().sub(new THREE.Vector3(...ax)).normalize();
+      scene.add(g);spots.push({x,g,out,core:mk(spG,.95),halo:mk(spG,.3),ring:mk(rgG,.8),vis:0})}}
+  x.ctr=x.spot.length?c.multiplyScalar(1/x.spot.length):null}
+const DIST={foot:.55,ankle:.55,shin:.8,knee:.7,hip:.9,trunk:1,whole:1.35};
+const V3=new THREE.Vector3();
+const shown=x=>injSel?x.id===injSel:listed(x);
+const facing=o=>o.out.dot(V3.copy(camera.position).sub(o.g.position).normalize());
+// 指標附近最近、而且朝向鏡頭的痛點
+function hitSpot(e,px){const r=renderer.domElement.getBoundingClientRect();let best=null,bd=px;
+  for(const o of spots){if(!shown(o.x)||facing(o)<-.1)continue;V3.copy(o.g.position).project(camera);
+    const d=Math.hypot((V3.x+1)/2*r.width-(e.clientX-r.left),(1-V3.y)/2*r.height-(e.clientY-r.top));if(d<bd){bd=d;best=o.x}}return best}
+
 // floor rings + particles
 for(const r of[.35,.6,.9,1.25]){const g=new THREE.BufferGeometry().setFromPoints(new THREE.Path().absarc(0,0,r,0,Math.PI*2).getPoints(96));const l=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:'#4fd2ff',transparent:true,opacity:.28-r*.12,blending:THREE.AdditiveBlending,depthWrite:false}));l.rotation.x=Math.PI/2;scene.add(l)}
 const N=260,pp=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.random()*6.283,r=.25+Math.random()*1.1;pp[i*3]=Math.cos(a)*r;pp[i*3+1]=Math.random()*2;pp[i*3+2]=Math.sin(a)*r}
@@ -75,20 +95,25 @@ let tw=null,faceState='';const faceEl=document.getElementById('face');
 function fly(p,t){if(reduce){camera.position.copy(p);controls.target.copy(t);return}tw=orbitTween(camera,controls.target,p,t)}
 controls.addEventListener('start',()=>{tw=null});
 function focus(m){const d=new THREE.Vector3(...VIEW[m.v]).normalize().multiplyScalar(m.d*1.7);fly(m.ctr.clone().add(d),m.ctr.clone())}
-function orbitView(v){const id=injMus||(INJ_BY[injSel]&&INJ_BY[injSel].muscles[0]),m=byId[id],t=(m?m.ctr:LEGS.t).clone(),dist=m?m.d*1.7:LEGS.p.distanceTo(LEGS.t);fly(t.clone().add(new THREE.Vector3(...VIEW[v]).normalize().multiplyScalar(dist)),t)}
+function orbitView(v){const x=INJ_BY[injSel],m=byId[injMus],t=(x?x.ctr:m?m.ctr:LEGS.t).clone(),dist=x?DIST[x.region]*1.7:m?m.d*1.7:LEGS.p.distanceTo(LEGS.t);fly(t.clone().add(new THREE.Vector3(...VIEW[v]).normalize().multiplyScalar(dist)),t)}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{controls.autoRotate=false;orbitView(b.dataset.v)}));
 document.getElementById('reset').addEventListener('click',()=>{clearInj();fly(HOME.p.clone(),HOME.t.clone());controls.autoRotate=!reduce});
 window.__home=()=>{fly(LEGS.p.clone(),LEGS.t.clone())};
 
+// 打開傷痛：鏡頭飛到痛點
+window.__focusInj=x=>{fly(x.ctr.clone().add(new THREE.Vector3(...VIEW[x.view]).normalize().multiplyScalar(DIST[x.region]*1.7)),x.ctr.clone());controls.autoRotate=false};
+// 選部位：鏡頭移到該部位所有痛點的中間
+window.__focusRegion=r=>{const a=INJ.filter(x=>x.region===r&&x.ctr);if(!a.length)return;const c=new THREE.Vector3();a.forEach(x=>c.add(x.ctr));c.multiplyScalar(1/a.length);c.x=0;
+  fly(c.clone().add(new THREE.Vector3(...VIEW.front3q).normalize().multiplyScalar(r==='whole'?2.4:r==='trunk'||r==='hip'?1.7:1.35)),c);controls.autoRotate=!reduce};
 window.__focus=(id,stay)=>{if(id)focus(byId[id]);else if(!stay)fly(LEGS.p.clone(),LEGS.t.clone());controls.autoRotate=!id&&!reduce};
 
 // picking
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=document.getElementById('tip');let down=null;
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=document.getElementById('tip');let down=null,hot=null;
 function hit(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(meshes)[0];return h&&h.object.userData.id}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6)return;const id=hit(e);if(id)pickMuscle(id)});
-renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const id=hit(e);renderer.domElement.style.cursor=id?'pointer':'grab';if(id&&id!==injMus){const r=stage.getBoundingClientRect();tip.style.display='block';tip.textContent=byId[id].zh;tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+12)+'px'}else tip.style.display='none'});
-renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6)return;const sp=hitSpot(e,e.pointerType==='mouse'?14:24);if(sp){if(sp.id!==injSel)pickSpot(sp.id);return}const id=hit(e);if(id)pickMuscle(id)});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const sp=hitSpot(e,14),id=sp?sp.id:hit(e);hot=sp?sp.id:null;renderer.domElement.style.cursor=id?'pointer':'grab';if(id&&id!==injMus){const r=stage.getBoundingClientRect();tip.style.display='block';tip.textContent=sp?'痛點：'+sp.zh:byId[id].zh;tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+12)+'px'}else tip.style.display='none'});
+renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none';hot=null});
 
 // render loop
 const tag=document.getElementById('tag'),tb=tag.querySelector('b'),ts=tag.querySelector('span');
@@ -115,7 +140,13 @@ function loop(now){
     s.mat.uniforms.k.value=s.k;s.mat.uniforms.b.value=s.b;s.mat.uniforms.c.value.copy(s.c)}
   skin.uniforms.k.value+=((injMus?.4:.6)-skin.uniforms.k.value)*.08;
   if(!reduce){const a=pg.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]+=.0012;if(a[i]>2)a[i]=0}pg.attributes.position.needsUpdate=true}
-  if(injMus){const m=byId[injMus],v=m.ctr.clone().project(camera);if(v.z<1){tag.style.display='block';tag.style.left=((v.x+1)/2*stage.clientWidth)+'px';tag.style.top=((1-v.y)/2*stage.clientHeight)+'px'}else tag.style.display='none';tb.textContent=m.zh;ts.textContent=m.en}else tag.style.display='none';
+  for(const o of spots){const on=shown(o.x),one=injSel===o.x.id||hot===o.x.id,f=THREE.MathUtils.smoothstep(facing(o),-.25,.15);o.vis+=((on?.12+.88*f:0)-o.vis)*.18;
+    o.g.visible=o.vis>.01;if(!o.g.visible)continue;const d=camera.position.distanceTo(o.g.position),k=d*(one?.0085:.0046),t=reduce?.5:(now/1300+o.x.ctr.y)%1;
+    o.core.scale.setScalar(k);o.halo.scale.setScalar(k*2);o.ring.scale.setScalar(k*(one?2+2.6*t:2));o.ring.quaternion.copy(camera.quaternion);
+    o.core.material.opacity=.95*o.vis;o.halo.material.opacity=.28*o.vis;o.ring.material.opacity=one?(1-t)*.9*o.vis:.0}
+  const ix=INJ_BY[injSel];
+  if(ix){const v=ix.ctr.clone();if(ix.spot.length>1)v.set(...ix.spot[0]);v.project(camera);tag.style.display=v.z<1?'block':'none';tag.style.left=((v.x+1)/2*stage.clientWidth)+'px';tag.style.top=((1-v.y)/2*stage.clientHeight)+'px';tb.textContent='痛點';ts.textContent=REG_NAME[ix.region]+(ix.side?'・'+INJ_SIDE[ix.side]:'')}
+  else if(injMus){const m=byId[injMus],v=m.ctr.clone().project(camera);if(v.z<1){tag.style.display='block';tag.style.left=((v.x+1)/2*stage.clientWidth)+'px';tag.style.top=((1-v.y)/2*stage.clientHeight)+'px'}else tag.style.display='none';tb.textContent=m.zh;ts.textContent=m.en}else tag.style.display='none';
   renderer.render(scene,camera);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }

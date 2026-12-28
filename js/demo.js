@@ -1,4 +1,4 @@
-// Runner IN｜動作示範：可動人形、姿勢內插、貼地計算、道具；
+// Runner Tip｜動作示範：可動人形、姿勢內插、貼地計算、道具；
 // 可以顯示在彈出視窗（跑者傷痛模式），也可以直接顯示在左邊大畫面（跑者訓練模式）
 if(HAS3D){
 const dlg=document.getElementById('dlg'),dstage=document.getElementById('dstage');

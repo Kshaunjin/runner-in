@@ -1,4 +1,4 @@
-// Runner IN｜共用 3D 工具：全像著色器、表情臉、鏡頭環繞動畫
+// Runner Tip｜共用 3D 工具：全像著色器、表情臉、鏡頭環繞動畫
 // 主畫面 (scene.js) 與動作示範 (demo.js) 都會用到。
 
 // 瀏覽器有 three.js 與 OrbitControls 才啟用 3D；否則只顯示右側清單
