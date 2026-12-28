@@ -1,13 +1,15 @@
-// Runner Tip｜模式切換（訓練／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
-let mode=null,q='';                                    // mode：run 訓練、inj 傷痛
-let runCat='warm',runSel=null;                         // 訓練：類別、播放中的動作
+// Runner Tip｜模式切換（動作／訓練／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
+let mode=null,q='';                                    // mode：move 動作、run 訓練、inj 傷痛
+const CATS={move:['warm','drill','cool'],run:['str']};  // 動作、訓練各有哪些類別（runner.js 的 RUN）
+const lastCat={move:'warm',run:'str'},lastEx={};        // 記住每個模式選的類別、每個類別播放的動作
+let runCat='warm',runSel=null;                         // 目前的類別、播放中的動作
 let injSel=null,injReg=null,injMus=null,itab='run';    // 傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
 const listEl=document.getElementById('list'),chipsEl=document.getElementById('chips'),h2El=document.getElementById('chipsTitle'),qEl=document.getElementById('q');
 const appEl=document.getElementById('app'),modeEl=document.querySelector('.mode');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chip=(k,id,name,on)=>`<button class="chip" data-${k}="${id}" aria-pressed="${on}">${esc(name)}</button>`;
-function renderChips(){const run=mode==='run';h2El.textContent=run?'訓練':'傷痛';qEl.hidden=run;
-  chipsEl.innerHTML=run?RUN.map(c=>chip('r',c.id,c.name,c.id===runCat)).join('')
+function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'訓練',inj:'傷痛'}[mode];qEl.hidden=!!cats;
+  chipsEl.innerHTML=cats?(cats.length>1?RUN.filter(c=>cats.includes(c.id)).map(c=>chip('r',c.id,c.name,c.id===runCat)).join(''):'')
     :INJ_REGION.filter(r=>INJ.some(x=>x.region===r[0])).map(r=>chip('g',r[0],r[1],r[0]===injReg)).join('')}
 // 3D 上要亮黃色的肌群
 function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
@@ -15,23 +17,24 @@ function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
 const setHash=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}};
 function resetSearch(){injReg=null;injMus=null;q='';qEl.value=''}
 
-// ---------- 訓練 ----------
+// ---------- 動作、訓練 ----------
 function renderRun(){const c=RUN.find(x=>x.id===runCat);
-  listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p><p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操；重訓另外排在非高強度日。</p></div>
+  listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p>${mode==='move'?'<p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操。重訓請看「訓練」。</p>':''}</div>
   <ul class="runlist">${c.items.map(t=>{const on=t[2]===runSel,ex=EX[t[2]];
     return `<li class="exi${on?' on':''}"><button class="ex" data-ex="${t[2]}" aria-current="${on}"><span class="exn">${esc(t[0])}<span class="dose">${esc(t[1])}</span></span><span class="play">${on?'播放中':'▶ 示範'}</span></button>${on&&ex?`<ol class="runcue">${ex.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</li>`}).join('')}</ul>`}
-// 訓練：選一個動作，左邊大畫面播示範
-function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id);if(!t)return;runSel=id;renderRun();
+// 選一個動作，左邊大畫面播示範
+function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id);if(!t)return;runSel=lastEx[runCat]=id;renderRun();
   if(window.__runShow)window.__runShow(t[3],t[2],t[0],t[1])}
 
 // ---------- 模式切換與點選 ----------
 function setMode(m){
-  if(m===mode)return;mode=m;
+  if(m===mode)return;mode=m;const play=!!CATS[m];  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  appEl.classList.toggle('run',m==='run');appEl.classList.toggle('inj',m==='inj');
-  if(window.__runMode)window.__runMode(m==='run');
+  appEl.classList.toggle('run',play);appEl.classList.toggle('inj',m==='inj');
+  if(window.__runMode)window.__runMode(play);
+  if(play)runCat=lastCat[m];
   renderChips();
-  if(m==='run'){setHash('');const items=RUN.find(c=>c.id===runCat).items;runPick(items.some(i=>i[2]===runSel)?runSel:items[0][2])}
+  if(play){setHash('');runPick(lastEx[runCat]||RUN.find(c=>c.id===runCat).items[0][2])}
   else if(injSel)openInj(injSel,true);
   else{setHash('#injuries');renderInj();if(window.__home)window.__home()}}
 modeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
@@ -42,10 +45,10 @@ listEl.addEventListener('click',e=>{
   const il=e.target.closest('[data-inj]');
   if(il){if(il.classList.contains('injlink')){resetSearch();renderChips();injSel=null}openInj(il.dataset.inj);return}
   const x=e.target.closest('.ex');if(!x)return;
-  if(mode==='run')runPick(x.dataset.ex);
+  if(CATS[mode])runPick(x.dataset.ex);
   else if(window.__demo)window.__demo(x.dataset.m,x.dataset.ex,x.dataset.d,x,x.dataset.k)});
 chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-  if(b.dataset.r){runCat=b.dataset.r;renderChips();runPick(RUN.find(c=>c.id===runCat).items[0][2]);return}
+  if(b.dataset.r){runCat=lastCat[mode]=b.dataset.r;renderChips();runPick(RUN.find(c=>c.id===runCat).items[0][2]);return}
   injReg=injReg===b.dataset.g?null:b.dataset.g;injMus=null;
   if(injSel&&injReg&&INJ_BY[injSel].region!==injReg){injSel=null;setHash('#injuries')}
   renderChips();renderInj();if(!injSel&&window.__focus){if(injReg)window.__focusRegion(injReg);else window.__focus(null)}});
@@ -56,12 +59,12 @@ function pickMuscle(id){const m=injMus===id?null:id;resetSearch();injMus=m;injSe
 function pickSpot(id){injSel=null;if(!listed(INJ_BY[id]))resetSearch();renderChips();openInj(id)}
 // 「重設」按鈕
 function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips();renderInj()}
-// 依網址開啟：#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是訓練
+// 依網址開啟：#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是動作
 function fromHash(){const h=location.hash.slice(1);
   if(h==='injuries'){setMode('inj');return}
   const id=h.replace(/^inj\//,'');  // 也接受酸痛地圖的舊網址 #inj/傷痛id
   if(INJ_BY[id]){if(injSel===id&&mode==='inj')return;resetSearch();injSel=id;itab='run';if(mode==='inj'){renderChips();openInj(id,true)}else setMode('inj');return}
-  if(!mode)setMode('run')}
+  if(!mode)setMode('move')}
 
 // ---------- 傷痛 ----------
 const REG_NAME=Object.fromEntries(INJ_REGION),norm=t=>String(t).toLowerCase().replace(/[\s’'()（）\-]/g,'');

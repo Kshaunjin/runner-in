@@ -158,3 +158,4 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .row.injrow[aria-expanded=true] .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent),0 0 8px rgba(0,0,0,.25)}
 /* 3D 痛點的文字標籤 */
 .app.inj .tag b{text-shadow:0 0 12px rgba(255,45,70,.9)}.app.inj .tag{transform:translate(22px,-50%)}.app.inj .tag::before{display:none}
+.chips:empty{display:none}

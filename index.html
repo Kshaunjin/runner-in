@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Runner Tip</title>
-<meta name="claude:search" content="Runner Tip：跑者用的訓練與傷痛查詢頁。訓練有暖身、馬克操、收操、重訓的 3D 人形示範；傷痛收錄 29 種常見跑步傷痛的中英文名稱、症狀、就醫警訊、恢復方法與回跑進程，可依部位或名稱搜尋。Running warm-up, drills, stretching, strength and running injury guide with a 3D hologram body.">
+<meta name="claude:search" content="Runner Tip：跑者用的訓練與傷痛查詢頁。動作有暖身、馬克操、收操，訓練有跑者重訓，都有 3D 人形示範；傷痛收錄 29 種常見跑步傷痛的中英文名稱、症狀、就醫警訊、恢復方法與回跑進程，可依部位或名稱搜尋。Running warm-up, drills, stretching, strength and running injury guide with a 3D hologram body.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <div class="app" id="app">
   <section class="stage" id="stage" aria-label="3D 人體模型">
     <div class="brand"><h1>Runner Tip</h1><p>跑前跑後怎麼練，痛了怎麼辦</p>
-      <nav class="mode" aria-label="模式"><button data-mode="run" aria-pressed="false">訓練</button><button data-mode="inj" aria-pressed="false">傷痛</button></nav></div>
+      <nav class="mode" aria-label="模式"><button data-mode="move" aria-pressed="false">動作</button><button data-mode="run" aria-pressed="false">訓練</button><button data-mode="inj" aria-pressed="false">傷痛</button></nav></div>
     <div class="runstage" id="runstage">
       <div class="runhost" id="runHost"></div>
       <div class="rview"><button data-c="front">正面</button><button data-c="side">側面</button><button data-c="3q">斜角</button></div>
@@ -30,7 +30,7 @@
     <div class="err" id="err">3D 模型載入中…</div>
   </section>
   <aside class="panel">
-    <h2 id="chipsTitle">訓練</h2>
+    <h2 id="chipsTitle">動作</h2>
     <div class="chips" id="chips"></div>
     <input id="q" type="search" placeholder="搜尋傷痛：中文、英文或縮寫，如 ITBS" aria-label="搜尋傷痛">
     <div id="list"></div>
