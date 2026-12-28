@@ -2,7 +2,7 @@
 
 給跑者的訓練與傷痛查詢網頁：跑前跑後怎麼練，痛了怎麼辦。動作都有 3D 人形示範。
 
-線上版（開啟 GitHub Pages 後）：https://kshaunjin.github.io/runner-in/
+線上版：https://kshaunjin.github.io/runner-tip/
 
 > 內容為一般運動保健與衛教資訊，不能取代醫師或物理治療師的評估。傷痛內容目前仍在審稿中。
 
@@ -18,7 +18,7 @@
 ## 專案結構
 
 ```
-runner-in/
+runner-tip/
 ├── index.html
 ├── css/style.css
 ├── js/
