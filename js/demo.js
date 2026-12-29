@@ -1,5 +1,5 @@
 // Runner Tip｜動作示範：可動人形、姿勢內插、貼地計算、道具；
-// 可以顯示在彈出視窗（傷痛模式），也可以直接顯示在左邊大畫面（動作、跑步、重訓模式）
+// 可以顯示在彈出視窗（傷痛模式），也可以直接顯示在左邊大畫面（動作、重訓模式）
 if(HAS3D){
 const dlg=document.getElementById('dlg'),dstage=document.getElementById('dstage');
 let D=null,dOpen=false,inStage=false,lastFocus=null;
@@ -197,16 +197,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&dOpen)closeDemo()});
 dP.addEventListener('click',()=>{const p=dP.textContent==='暫停';D.setPlay(!p);dP.textContent=p?'播放':'暫停'});
 dS.addEventListener('click',()=>{const s=dS.getAttribute('aria-pressed')!=='true';D.setSpeed(s?.45:1);dS.setAttribute('aria-pressed',String(s))});
 dlg.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>D&&D.frame(b.dataset.c,true)));
-window.__demoOpen=()=>dOpen||inStage;
-// ---------- 動作、跑步、重訓模式：示範直接播在左邊大畫面 ----------
+window.__demoOpen=()=>dOpen||inStage||mode==='run';  // 主畫面人體看不到時暫停繪製
+// ---------- 動作、重訓模式：示範直接播在左邊大畫面 ----------
 const rHost=document.getElementById('runHost'),rN=document.getElementById('rN'),rD=document.getElementById('rD'),rP=document.getElementById('rP'),rS=document.getElementById('rS');
-let rSpd=1;  // 跑步模式依跑法調整步頻
-window.__runMode=on=>{inStage=on;if(!D)D=buildDemo();
+window.__runMode=on=>{inStage=on;if(!D){if(!on)return;D=buildDemo()}
   if(on){D.mount(rHost);D.start()}else D.mount(dstage)};
-window.__runShow=(mid,id,name,dose,spd=1,hr='')=>{const rH=document.getElementById('rH');rH.textContent=hr;rH.hidden=!hr;document.getElementById('shape').hidden=!appEl.classList.contains('runs');if(!EX[id])return;if(!D)D=buildDemo();
-  rN.textContent=name;rD.textContent=dose;rSpd=spd;D.setPlay(true);D.setSpeed(spd);rP.textContent='暫停';rS.setAttribute('aria-pressed','false');
+window.__runShow=(mid,id,name,dose)=>{if(!EX[id])return;if(!D)D=buildDemo();
+  rN.textContent=name;rD.textContent=dose;D.setPlay(true);D.setSpeed(1);rP.textContent='暫停';rS.setAttribute('aria-pressed','false');
   D.load(mid,id);D.start()};
 rP.addEventListener('click',()=>{const p=rP.textContent==='暫停';D.setPlay(!p);rP.textContent=p?'播放':'暫停'});
-rS.addEventListener('click',()=>{const s=rS.getAttribute('aria-pressed')!=='true';D.setSpeed(rSpd*(s?.45:1));rS.setAttribute('aria-pressed',String(s))});
+rS.addEventListener('click',()=>{const s=rS.getAttribute('aria-pressed')!=='true';D.setSpeed(s?.45:1);rS.setAttribute('aria-pressed',String(s))});
 document.querySelectorAll('.rview [data-c]').forEach(b=>b.addEventListener('click',()=>D&&D.frame(b.dataset.c,true)));
 }

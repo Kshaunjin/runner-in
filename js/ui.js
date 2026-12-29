@@ -31,9 +31,10 @@ function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id)
 // ---------- 模式切換與點選 ----------
 function setMode(m){
   if(m===mode)return;mode=m;
-  const cats=!!CATS[m],play=m!=='inj';  // play：左邊大畫面播示範的模式
+  const cats=!!CATS[m],play=cats;  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run');appEl.classList.toggle('inj',m==='inj');
+  window.__course.active(m==='run');
   if(window.__runMode)window.__runMode(play);
   if(cats)runCat=lastCat[m];
   renderChips();
@@ -99,13 +100,8 @@ function renderRuns(){
   <details class="rules"><summary>排課原則</summary><ul>${RUNS_RULES.map(([t,s])=>`<li>${esc(t)}${s?`（<a href="${esc(s[1])}" target="_blank" rel="noopener">來源</a>）`:''}</li>`).join('')}</ul></details></div>`;
   listEl.innerHTML=top+RUNS_GROUP.filter(g=>items.some(x=>x.group===g[0])).map(([g,gn])=>`<div class="grp">${gn}</div>`+items.filter(x=>x.group===g).map(x=>{const on=x.id===runsSel,open=on&&runsOpen;
     return `<button class="row runrow${on?' on':''}" data-run="${x.id}" aria-expanded="${open}"><span class="dot g-${g}" aria-hidden="true"></span><span><span class="n">${esc(x.zh)}</span><span class="e">${esc(x.en)}</span></span><span class="ar"><span class="rp">用力 ${rng(x.rpe)}</span><i>▸</i></span></button>`+(open?runsDetail(x):'')}).join('')).join('')}
-// 強度圖：橫向是時間，高度是用力程度
-function runsShape(x){const f=document.getElementById('shape'),tot=x.shape.reduce((s,a)=>s+a[0],0);let t=0;
-  const bars=x.shape.map(([m,r])=>{const w=m/tot*1000,gap=Math.min(2,w*.12),s=`<rect class="${r<=4?'g-easy':r<=7?'g-mid':'g-hard'}" x="${(t/tot*1000+gap/2).toFixed(1)}" y="${100-r*10}" width="${(w-gap).toFixed(1)}" height="${r*10}"/>`;t+=m;return s}).join('');
-  f.innerHTML=`<figcaption><span>進階課表的強度變化</span><span>約 ${Math.round(tot)} 分鐘</span></figcaption><svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${esc(x.zh)}的強度圖，全程約 ${Math.round(tot)} 分鐘，用力程度最高 ${Math.max(...x.shape.map(a=>a[1]))}／10">${bars}</svg>`}
-// 顯示目前的跑法：清單、強度圖與左邊的人形
-function runsShow(scroll){const x=RUNS_BY[runsSel];setHash('#run-'+x.id);renderRuns();runsShape(x);
-  if(window.__runShow)window.__runShow('',x.spd<1?'jog':'run',x.zh,`用力程度 ${rng(x.rpe)}／10`,x.spd,x.hr?`最大心率 ${rng(x.hr)}%`:'');if(scroll)runsScroll()}
+// 顯示目前的跑法：清單與左邊的強度圖
+function runsShow(scroll){const x=RUNS_BY[runsSel];setHash('#run-'+x.id);renderRuns();window.__course.show(x);if(scroll)runsScroll()}
 function runsScroll(){requestAnimationFrame(()=>{const r=listEl.querySelector(`.row[data-run="${runsSel}"]`);if(r)r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
 function openRun(id){runsOpen=runsSel===id?!runsOpen:true;runsSel=id;runsShow(runsOpen)}
 

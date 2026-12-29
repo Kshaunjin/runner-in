@@ -186,22 +186,30 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .rules{margin-top:8px;font-size:14px}.rules summary{cursor:pointer;font-weight:700;color:var(--hot);min-height:28px}
 .rules summary:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .rules ul{margin:4px 0 0;padding-left:18px}.rules li{margin:4px 0}.rules a{color:inherit}
-.shape{position:absolute;left:14px;right:14px;bottom:76px;z-index:2;margin:0;pointer-events:none}
-.shape[hidden]{display:none}
-.shape figcaption{display:flex;justify-content:space-between;font-size:13px;color:#9fdcff;margin-bottom:4px}
-.shape svg{display:block;width:100%;height:64px;border-bottom:1px solid rgba(79,210,255,.45)}
-.shape .g-easy{fill:#4fd2ff;fill-opacity:.6}.shape .g-mid{fill:#ffc35c;fill-opacity:.85}.shape .g-hard{fill:#ff6a3d}
-.app.runs .runhost{bottom:170px}
+/* 跑步：左邊大畫面的強度圖 */
+.app.runs .stage>canvas,.app.runs .tools,.app.runs .face,.app.runs .hint,.app.runs .tag,.app.runs .tip{display:none!important}
+.course{position:absolute;left:24px;right:24px;top:92px;bottom:24px;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.course[hidden]{display:none}
+.course svg{display:block;width:100%;flex:1 1 0;min-height:0;max-height:440px}
+.ctop,.cbot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.ctop span,.cbot span{display:block;font-size:14px;color:#9fdcff}
+.ctop>div+div{text-align:right;flex:none}
+#cNow{display:block;font-size:clamp(24px,2.8vw,34px);line-height:1.25}#cEff{display:block;font-size:18px;color:#fff}
+#cNow.g-easy{color:#4fd2ff}#cNow.g-mid{color:#ffc35c}#cNow.g-hard{color:#ff8a63}
+.cbot p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin:0}
+#cName{font-size:clamp(20px,2.4vw,28px);line-height:1.2;color:#fff}
+#cHr{font-style:normal;font-weight:700;font-size:17px;color:#ff6b6b;white-space:nowrap}#cHr[hidden]{display:none}
+#cPlay{flex:none;font:500 14px/1 inherit;color:#dff4ff;background:rgba(79,210,255,.12);border:1px solid rgba(79,210,255,.4);border-radius:999px;padding:0 16px;height:38px;cursor:pointer}
+#cPlay:focus-visible{outline:2px solid #ff6a3d;outline-offset:2px}
+.course .g-easy{fill:#4fd2ff}.course .g-mid{fill:#ffc35c}.course .g-hard{fill:#ff6a3d}
+.course .z{fill-opacity:.07}.course .b{fill-opacity:.75}
+.course text{font-size:13px;fill:#dff4ff}.course .zt{font-size:14px}.course .zt.g-easy{fill:#4fd2ff}.course .zt.g-mid{fill:#ffc35c}.course .zt.g-hard{fill:#ff8a63}.course .ax{fill:#9fdcff}
+#cLine{stroke:#fff;stroke-opacity:.5}#cDot{fill:#fff;stroke:#06122a;stroke-width:3}
 @media(max-width:600px){
   .mode button{padding:0 9px}
-  .shape{bottom:62px}.shape svg{height:44px}
-  .app.runs .runhost{bottom:130px}
+  .course{left:14px;right:14px;top:62px;bottom:12px;gap:6px}
+  .ctop span,.cbot span{font-size:13px}#cNow{font-size:21px}#cEff{font-size:16px}#cName{font-size:18px}#cHr{font-size:15px}#cPlay{height:34px}
 }
 @media(max-width:360px){.brand h1{font-size:17px}}
-@media(max-width:335px){.brand h1,.app.runs .rinfo span{display:none}}
-/* 跑法名稱旁的最大心率 */
-.rtitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
-.rtitle em{font-style:normal;font-weight:700;font-size:17px;line-height:1.3;color:#ff6b6b;white-space:nowrap}
-.rtitle em[hidden]{display:none}
-@media(max-width:600px){.rtitle em{font-size:14px}.shape{bottom:86px}.app.runs .runhost{bottom:154px}}
-@media(min-width:901px) and (max-width:1120px){.rtitle em{font-size:15px}.shape{bottom:100px}.app.runs .runhost{bottom:194px}}
+@media(max-width:335px){.brand h1{display:none}}
+.course .bt{paint-order:stroke;stroke:#0a1d3d;stroke-width:4px;stroke-linejoin:round}

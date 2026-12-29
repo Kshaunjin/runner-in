@@ -30,11 +30,11 @@ for(const c of RUN)for(const i of c.items){if(!EX[i[2]])err('RUN/'+c.id,`示範�
 const seenRun=new Set();
 for(const x of RUNS){const id='RUNS/'+x.id;
   if(seenRun.has(x.id)||!/^[a-z0-9-]+$/.test(x.id))err(id,'id 重複或格式不正確');seenRun.add(x.id);
-  for(const k of['zh','en','sum','rpe','talk','goal','how','plan','shape','spd','wrong','inj','src','rev'])if(x[k]==null||x[k]===''||(Array.isArray(x[k])&&!x[k].length&&k!=='inj'))err(id,`缺少 ${k}`);
+  for(const k of['zh','en','sum','rpe','talk','goal','how','plan','shape','wrong','inj','src','rev'])if(x[k]==null||x[k]===''||(Array.isArray(x[k])&&!x[k].length&&k!=='inj'))err(id,`缺少 ${k}`);
   if(!RUNS_GROUP.some(g=>g[0]===x.group))err(id,`類別不存在：${x.group}`);
   if(!x.plan||!x.plan.easy||!x.plan.adv)err(id,'plan 需有 easy 與 adv');
   if(!x.rpe||x.rpe.length!==2||x.rpe[0]>x.rpe[1]||x.rpe.some(n=>n<0||n>10))err(id,'rpe 要在 0–10 之間');
-  for(const s of x.shape||[])if(s.length!==2||!(s[0]>0)||s[1]<0||s[1]>10)err(id,'shape 格式應為 [分鐘, 0–10]');
+  for(const s of x.shape||[])if(s.length<3||!(s[0]>0)||s[1]<0||s[1]>10||!s[2])err(id,'shape 格式應為 [分鐘, 0–10, 段落名稱]');
   if(Math.max(...x.shape.map(s=>s[1]))>x.rpe[1]&&x.id!=='easy')err(id,'強度圖超過用力程度上限');
   for(const i of x.inj||[])if(!ids.has(i))err(id,`傷痛不存在：${i}`);
   for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');

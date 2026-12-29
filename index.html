@@ -18,8 +18,12 @@
     <div class="runstage" id="runstage">
       <div class="runhost" id="runHost"></div>
       <div class="rview"><button data-c="front">正面</button><button data-c="side">側面</button><button data-c="3q">斜角</button></div>
-      <figure class="shape" id="shape" hidden></figure>
-      <div class="rbar"><div class="rinfo"><div class="rtitle"><b id="rN"></b><em id="rH" hidden></em></div><span id="rD"></span></div><div class="rctl" hidden><button id="rP">暫停</button><button id="rS" aria-pressed="false">慢速</button></div></div>
+      <div class="rbar"><div class="rinfo"><b id="rN"></b><span id="rD"></span></div><div class="rctl" hidden><button id="rP">暫停</button><button id="rS" aria-pressed="false">慢速</button></div></div>
+    </div>
+    <div class="course" id="course" hidden>
+      <div class="ctop"><div><span id="cSet"></span><b id="cNow"></b></div><div><b id="cEff"></b><span id="cTalk"></span></div></div>
+      <svg id="cSvg" role="img" aria-label="強度圖"></svg>
+      <div class="cbot"><div><p><b id="cName"></b><em id="cHr" hidden></em></p><span id="cRpe"></span></div><button id="cPlay">暫停</button></div>
     </div>
     <div class="tools">
       <button data-v="front">正面</button><button data-v="back">背面</button><button data-v="side">側面</button><button id="reset">重設</button>
@@ -65,6 +69,7 @@
 <script src="js/runner.js"></script>
 <script src="js/runs.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/course.js"></script>
 <script src="js/holo.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/demo.js"></script>
