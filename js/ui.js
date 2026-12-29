@@ -4,14 +4,12 @@ const CATS={move:['warm','drill','cool'],str:['str']};  // 動作、重訓各有
 const lastCat={move:'warm',str:'str'},lastEx={};        // 記住每個模式選的類別、每個類別播放的動作
 let runCat='warm',runSel=null;                         // 目前的類別、播放中的動作
 let runsSel='easy',runsOpen=false,runsGrp=null;            // 跑步：左邊顯示的跑法、說明是否展開、類別篩選
-const qs={run:'',inj:''};                              // 跑步、傷痛各自記住搜尋字
 let injSel=null,injReg=null,injMus=null,itab='run';    // 傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
 const listEl=document.getElementById('list'),chipsEl=document.getElementById('chips'),h2El=document.getElementById('chipsTitle'),qEl=document.getElementById('q');
 const appEl=document.getElementById('app'),modeEl=document.querySelector('.mode');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chip=(k,id,name,on)=>`<button class="chip" data-${k}="${id}" aria-pressed="${on}">${esc(name)}</button>`;
-function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'跑步',str:'重訓',inj:'傷痛'}[mode];qEl.hidden=!!cats;
-  if(!cats){const t=mode==='run'?'搜尋跑法：中文、英文，如 tempo、LSD':'搜尋傷痛：中文、英文或縮寫，如 ITBS';qEl.placeholder=t;qEl.setAttribute('aria-label',t)}
+function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'跑步',str:'重訓',inj:'傷痛'}[mode];qEl.hidden=mode!=='inj';
   chipsEl.innerHTML=cats?(cats.length>1?RUN.filter(c=>cats.includes(c.id)).map(c=>chip('r',c.id,c.name,c.id===runCat)).join(''):'')
     :mode==='run'?RUNS_GROUP.map(g=>chip('p',g[0],g[1],g[0]===runsGrp)).join('')
     :INJ_REGION.filter(r=>INJ.some(x=>x.region===r[0])).map(r=>chip('g',r[0],r[1],r[0]===injReg)).join('')}
@@ -19,7 +17,7 @@ function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run
 function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
   return new Set(injReg?INJ.filter(i=>i.region===injReg).flatMap(i=>i.muscles):[])}
 const setHash=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}};
-function resetSearch(){injReg=null;injMus=null;qs.inj='';if(mode!=='run'){q='';qEl.value=''}}
+function resetSearch(){injReg=null;injMus=null;q='';qEl.value=''}
 
 // ---------- 動作、重訓 ----------
 function renderRun(){const c=RUN.find(x=>x.id===runCat);
@@ -32,7 +30,7 @@ function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id)
 
 // ---------- 模式切換與點選 ----------
 function setMode(m){
-  if(m===mode)return;if(mode in qs)qs[mode]=q;mode=m;q=qs[m]||'';qEl.value=q;
+  if(m===mode)return;mode=m;
   const cats=!!CATS[m],play=m!=='inj';  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run');appEl.classList.toggle('inj',m==='inj');
@@ -63,7 +61,7 @@ chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)ret
   injReg=injReg===b.dataset.g?null:b.dataset.g;injMus=null;
   if(injSel&&injReg&&INJ_BY[injSel].region!==injReg){injSel=null;setHash('#injuries')}
   renderChips();renderInj();if(!injSel&&window.__focus){if(injReg)window.__focusRegion(injReg);else window.__focus(null)}});
-qEl.addEventListener('input',()=>{q=qEl.value.trim();if(mode==='run')renderRuns();else renderInj()});
+qEl.addEventListener('input',()=>{q=qEl.value.trim();renderInj()});
 // 點 3D 肌群：列出相關傷痛；再點一次取消
 function pickMuscle(id){const m=injMus===id?null:id;resetSearch();injMus=m;injSel=null;setHash('#injuries');renderChips();renderInj();if(window.__focus)window.__focus(m,true)}
 // 點 3D 痛點：直接打開那種傷痛
@@ -74,13 +72,12 @@ function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips()
 function fromHash(){const h=location.hash.slice(1);
   if(h==='injuries'){setMode('inj');return}
   const rid=h.replace(/^run-/,'');
-  if(rid!==h&&RUNS_BY[rid]){runsSel=rid;runsOpen=true;if(mode==='run'){runsGrp=null;q='';qEl.value='';renderChips();runsShow(true)}else{setMode('run');runsScroll()}return}
+  if(rid!==h&&RUNS_BY[rid]){runsSel=rid;runsOpen=true;if(mode==='run'){runsGrp=null;renderChips();runsShow(true)}else{setMode('run');runsScroll()}return}
   const id=h.replace(/^inj\//,'');  // 也接受酸痛地圖的舊網址 #inj/傷痛id
   if(INJ_BY[id]){if(injSel===id&&mode==='inj')return;resetSearch();injSel=id;itab='run';if(mode==='inj'){renderChips();openInj(id,true)}else setMode('inj');return}
   if(!mode)setMode('move')}
 
 // ---------- 跑步 ----------
-const runsText=x=>norm([x.zh,x.en,...x.alias,RUNS_GROUP.find(g=>g[0]===x.group)[1]].join('|'));
 const rng=a=>a[0]===a[1]?String(a[0]):a[0]+'–'+a[1];
 function runsDetail(x){
   const link=[`<li>跑前：<button class="injlink" data-go="warm">暖身</button>，跑後：<button class="injlink" data-go="cool">收操</button></li>`];
@@ -97,10 +94,9 @@ function runsDetail(x){
   <h4>參考來源</h4><ul class="srcs">${x.src.map(srcLi).join('')}</ul></div>`}
 const srcLi=([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`;
 function renderRuns(){
-  const items=RUNS.filter(x=>q?runsText(x).includes(norm(q)):!runsGrp||x.group===runsGrp);
+  const items=RUNS.filter(x=>!runsGrp||x.group===runsGrp);
   const top=`<div class="runintro"><p>有疼痛先看<button class="injlink" data-go="inj">傷痛</button>。跑步時胸痛、頭暈或異常喘不過氣，立刻停下並就醫。</p>
   <details class="rules"><summary>排課原則</summary><ul>${RUNS_RULES.map(([t,s])=>`<li>${esc(t)}${s?`（<a href="${esc(s[1])}" target="_blank" rel="noopener">來源</a>）`:''}</li>`).join('')}</ul></details></div>`;
-  if(!items.length){listEl.innerHTML=top+'<p class="empty">找不到符合的跑法，換個關鍵字試試（中文或英文都可以）。</p>';return}
   listEl.innerHTML=top+RUNS_GROUP.filter(g=>items.some(x=>x.group===g[0])).map(([g,gn])=>`<div class="grp">${gn}</div>`+items.filter(x=>x.group===g).map(x=>{const on=x.id===runsSel,open=on&&runsOpen;
     return `<button class="row runrow${on?' on':''}" data-run="${x.id}" aria-expanded="${open}"><span class="dot g-${g}" aria-hidden="true"></span><span><span class="n">${esc(x.zh)}</span><span class="e">${esc(x.en)}</span></span><span class="ar"><span class="rp">用力 ${rng(x.rpe)}</span><i>▸</i></span></button>`+(open?runsDetail(x):'')}).join('')).join('')}
 // 強度圖：橫向是時間，高度是用力程度
@@ -109,7 +105,7 @@ function runsShape(x){const f=document.getElementById('shape'),tot=x.shape.reduc
   f.innerHTML=`<figcaption><span>進階課表的強度變化</span><span>約 ${Math.round(tot)} 分鐘</span></figcaption><svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${esc(x.zh)}的強度圖，全程約 ${Math.round(tot)} 分鐘，用力程度最高 ${Math.max(...x.shape.map(a=>a[1]))}／10">${bars}</svg>`}
 // 顯示目前的跑法：清單、強度圖與左邊的人形
 function runsShow(scroll){const x=RUNS_BY[runsSel];setHash('#run-'+x.id);renderRuns();runsShape(x);
-  if(window.__runShow)window.__runShow('quads',x.spd<1?'jog':'run',x.zh,`用力程度 ${rng(x.rpe)}／10`,x.spd);if(scroll)runsScroll()}
+  if(window.__runShow)window.__runShow('',x.spd<1?'jog':'run',x.zh,`用力程度 ${rng(x.rpe)}／10`,x.spd);if(scroll)runsScroll()}
 function runsScroll(){requestAnimationFrame(()=>{const r=listEl.querySelector(`.row[data-run="${runsSel}"]`);if(r)r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
 function openRun(id){runsOpen=runsSel===id?!runsOpen:true;runsSel=id;runsShow(runsOpen)}
 
