@@ -203,7 +203,7 @@ const rHost=document.getElementById('runHost'),rN=document.getElementById('rN'),
 let rSpd=1;  // 跑步模式依跑法調整步頻
 window.__runMode=on=>{inStage=on;if(!D)D=buildDemo();
   if(on){D.mount(rHost);D.start()}else D.mount(dstage)};
-window.__runShow=(mid,id,name,dose,spd=1)=>{document.getElementById('shape').hidden=!appEl.classList.contains('runs');if(!EX[id])return;if(!D)D=buildDemo();
+window.__runShow=(mid,id,name,dose,spd=1,hr='')=>{const rH=document.getElementById('rH');rH.textContent=hr;rH.hidden=!hr;document.getElementById('shape').hidden=!appEl.classList.contains('runs');if(!EX[id])return;if(!D)D=buildDemo();
   rN.textContent=name;rD.textContent=dose;rSpd=spd;D.setPlay(true);D.setSpeed(spd);rP.textContent='暫停';rS.setAttribute('aria-pressed','false');
   D.load(mid,id);D.start()};
 rP.addEventListener('click',()=>{const p=rP.textContent==='暫停';D.setPlay(!p);rP.textContent=p?'播放':'暫停'});

@@ -105,7 +105,7 @@ function runsShape(x){const f=document.getElementById('shape'),tot=x.shape.reduc
   f.innerHTML=`<figcaption><span>進階課表的強度變化</span><span>約 ${Math.round(tot)} 分鐘</span></figcaption><svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${esc(x.zh)}的強度圖，全程約 ${Math.round(tot)} 分鐘，用力程度最高 ${Math.max(...x.shape.map(a=>a[1]))}／10">${bars}</svg>`}
 // 顯示目前的跑法：清單、強度圖與左邊的人形
 function runsShow(scroll){const x=RUNS_BY[runsSel];setHash('#run-'+x.id);renderRuns();runsShape(x);
-  if(window.__runShow)window.__runShow('',x.spd<1?'jog':'run',x.zh,`用力程度 ${rng(x.rpe)}／10`,x.spd);if(scroll)runsScroll()}
+  if(window.__runShow)window.__runShow('',x.spd<1?'jog':'run',x.zh,`用力程度 ${rng(x.rpe)}／10`,x.spd,x.hr?`最大心率 ${rng(x.hr)}%`:'');if(scroll)runsScroll()}
 function runsScroll(){requestAnimationFrame(()=>{const r=listEl.querySelector(`.row[data-run="${runsSel}"]`);if(r)r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
 function openRun(id){runsOpen=runsSel===id?!runsOpen:true;runsSel=id;runsShow(runsOpen)}
 
