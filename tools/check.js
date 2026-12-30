@@ -30,7 +30,7 @@ for(const c of RUN)for(const i of c.items){if(!EX[i[2]])err('RUN/'+c.id,`示範�
 const seenRun=new Set();
 for(const x of RUNS){const id='RUNS/'+x.id;
   if(seenRun.has(x.id)||!/^[a-z0-9-]+$/.test(x.id))err(id,'id 重複或格式不正確');seenRun.add(x.id);
-  for(const k of['zh','en','sum','rpe','talk','goal','how','plan','shape','wrong','inj','src','rev'])if(x[k]==null||x[k]===''||(Array.isArray(x[k])&&!x[k].length&&k!=='inj'))err(id,`缺少 ${k}`);
+  for(const k of['zh','en','sum','rpe','talk','ben','fit','how','plan','shape','wrong','inj','src','rev'])if(x[k]==null||x[k]===''||(Array.isArray(x[k])&&!x[k].length&&k!=='inj'))err(id,`缺少 ${k}`);
   if(!RUNS_GROUP.some(g=>g[0]===x.group))err(id,`類別不存在：${x.group}`);
   if(!x.plan||!x.plan.easy||!x.plan.adv)err(id,'plan 需有 easy 與 adv');
   if(!x.rpe||x.rpe.length!==2||x.rpe[0]>x.rpe[1]||x.rpe.some(n=>n<0||n>10))err(id,'rpe 要在 0–10 之間');

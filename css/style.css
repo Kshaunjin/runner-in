@@ -179,10 +179,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .runrow.on{background:var(--card);box-shadow:inset 3px 0 0 var(--hot)}
 .runrow .ar,.row.runrow[aria-expanded=true] .ar{transform:none;display:flex;align-items:center;gap:8px}
 .runrow .ar i{font-style:normal;transition:transform .2s}.runrow[aria-expanded=true] .ar i{transform:rotate(90deg)}
-.inten,.plan{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px}
-.inten>div,.plan>div{display:flex;gap:12px;padding:8px 12px}.inten>div+div,.plan>div+div{border-top:1px solid var(--line)}
-.inten dt,.plan dt{flex:none;color:var(--mut);font-size:14px;line-height:23px}.inten dt{width:8.5em}.plan dt{width:2.4em}
-.inten dd,.plan dd{margin:0}.inten dd{font-weight:700}.plan{margin-top:4px}
+.plan{margin:4px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px}
+.plan>div{display:flex;gap:12px;padding:8px 12px}.plan>div+div{border-top:1px solid var(--line)}
+.plan dt{flex:none;width:2.4em;color:var(--mut);font-size:14px;line-height:23px}.plan dd{margin:0}
+.runtabs{margin:10px 0 8px}
+.fit{display:flex;gap:10px;margin:8px 0 0!important}.fit b{flex:none;color:var(--hot);font-size:14px;line-height:24px}
+.injs{display:flex;flex-wrap:wrap;gap:2px 14px}
+.runnote{margin:2px 0 6px;font-size:14px;color:var(--mut)}
+.runrules{margin:16px 0 4px}
 .rules{margin-top:8px;font-size:14px}.rules summary{cursor:pointer;font-weight:700;color:var(--hot);min-height:28px}
 .rules summary:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .rules ul{margin:4px 0 0;padding-left:18px}.rules li{margin:4px 0}.rules a{color:inherit}
@@ -213,3 +217,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 @media(max-width:360px){.brand h1{font-size:17px}}
 @media(max-width:335px){.brand h1{display:none}}
 .course .bt{paint-order:stroke;stroke:#0a1d3d;stroke-width:4px;stroke-linejoin:round}
+/* 手機：跑步的圖矮一點，把空間留給說明 */
+@media(max-width:600px){
+  .app.runs .stage{height:42vh;min-height:290px}
+  .app.runs .row{scroll-margin-top:max(42vh,290px)}
+  .app.runs .row[aria-expanded=true]{top:max(42vh,290px)}
+}
+@media(max-width:600px){#cRpe{display:none}.course .cbot{align-items:center}}
