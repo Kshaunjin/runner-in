@@ -16,6 +16,8 @@
 - **找傷痛的方式**：依部位、搜尋（中文、英文、別名、縮寫），直接點 3D 人體上的紅色痛點，或點肌群列出相關傷痛。
 - **可分享的網址**：`#傷痛id` 直接打開該傷痛，例如 `#itbs`；`#run-跑法id` 打開該跑法，例如 `#run-tempo`；`#injuries` 打開傷痛清單。
 
+各功能的詳細說明見 [docs](docs/README.md)，更新紀錄見 [CHANGELOG](CHANGELOG.md)。
+
 全身肌群的痠痛查詢在另一個專案：[酸痛地圖](https://github.com/Kshaunjin/sore-map)。
 
 ## 專案結構
@@ -39,6 +41,8 @@ runner-tip/
 │   ├── scene.js        主畫面 3D 人體
 │   ├── demo.js         動作示範引擎
 │   └── main.js         啟動
+├── docs/               依功能分類的說明文件
+├── CHANGELOG.md        更新紀錄
 └── tools/check.js      資料檢查
 ```
 
@@ -52,7 +56,7 @@ runner-tip/
 node tools/check.js
 ```
 
-- **訓練動作**（`js/runner.js` 的 `RUN`）：`['名稱', '建議量', '示範id', '主要肌群id']`
+- **動作與重訓清單**（`js/runner.js` 的 `RUN`）：`['名稱', '建議量', '示範id', '主要肌群id']`
 - **跑法**（`js/runs.js` 的 `RUNS`）：`shape` 是強度圖，`[分鐘, 用力程度, 段落名稱]` 依序排列，要和進階課表一致；`inj` 填傷痛 id。
 - **傷痛**（`js/injuries.js` 的 `INJ`）：`muscles` 填肌群 id，`rec`／`ms`／`tr` 填示範 id 或純文字，`run.light` 填 `green`／`yellow`／`red`；`med: true` 只顯示就醫相關內容。審稿後填 `rev`，頁面上的「內容審稿中」就會消失。3D 痛點座標在同一個檔案的 `SPOT`，每種傷痛都要有。
 - **示範動作**：關節代號、道具與座標的完整說明見[酸痛地圖的 README](https://github.com/Kshaunjin/sore-map#readme)，兩個專案格式相同。
