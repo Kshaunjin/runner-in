@@ -38,12 +38,15 @@ runner-tip/
 │   ├── ui.js           模式切換、清單、搜尋、詳情
 │   ├── course.js       跑步的強度圖
 │   ├── holo.js         共用 3D 工具
+│   ├── body.js         真實 3D 人體：載入與上色
+│   ├── body-data.js    3D 人體資料（由工具產生）
 │   ├── scene.js        主畫面 3D 人體
 │   ├── demo.js         動作示範引擎
 │   └── main.js         啟動
 ├── docs/               依功能分類的說明文件
 ├── CHANGELOG.md        更新紀錄
-└── tools/check.js      資料檢查
+├── tools/check.js      資料檢查
+└── tools/build-body.mjs 產生 3D 人體資料
 ```
 
 `index.html` 裡 script 的順序有相依關係，調整前要注意。純前端、不需建置，用瀏覽器打開 `index.html` 即可；[three.js](https://threejs.org/) r147 從 CDN 載入。
@@ -60,6 +63,10 @@ node tools/check.js
 - **跑法**（`js/runs.js` 的 `RUNS`）：`shape` 是強度圖，`[分鐘, 用力程度, 段落名稱]` 依序排列，要和進階課表一致；`inj` 填傷痛 id。
 - **傷痛**（`js/injuries.js` 的 `INJ`）：`muscles` 填肌群 id，`rec`／`ms`／`tr` 填示範 id 或純文字，`run.light` 填 `green`／`yellow`／`red`；`med: true` 只顯示就醫相關內容。審稿後填 `rev`，頁面上的「內容審稿中」就會消失。3D 痛點座標在同一個檔案的 `SPOT`，每種傷痛都要有。
 - **示範動作**：關節代號、道具與座標的完整說明見[酸痛地圖的 README](https://github.com/Kshaunjin/sore-map#readme)，兩個專案格式相同。
+
+## 3D 人體的來源與授權
+
+傷痛頁的 3D 人體取自 BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)。本專案經過挑選構造、減面、鏡射與重新上色；網頁用的簡化檔取自 [human-atlas](https://github.com/ashemag/human-atlas)。使用或修改 `js/body-data.js` 時，請保留這段出處。
 
 ## 部署到 GitHub Pages
 

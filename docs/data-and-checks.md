@@ -44,6 +44,18 @@ node tools/check.js
 - 跑法：必填欄位、類別、用力程度範圍、強度圖格式、傷痛 id、來源網址
 - 傷痛：必填欄位、部位、燈號、肌群與示範 id、痛點座標、來源網址；只提供就醫資訊的傷痛必須是紅燈，且不能有恢復動作
 
+## 重新產生 3D 人體
+
+`js/body-data.js` 由 `tools/build-body.mjs` 產生，請不要手動修改。要換構造或調整精細度時：
+
+```bash
+npm i meshoptimizer
+git clone --depth 1 https://github.com/ashemag/human-atlas ../human-atlas
+node tools/build-body.mjs ../human-atlas/public/models
+```
+
+模型的形狀改變後，要重新確認 `js/injuries.js` 裡 `SPOT` 的痛點位置。
+
 ## 修改後上線
 
 1. 修改資料並執行檢查腳本。
@@ -58,4 +70,5 @@ node tools/check.js
 | 12-28 | 檢查腳本加入 3D 痛點座標與鏡頭方向 |
 | 12-29 | 新增 `js/runs.js`，檢查腳本加入跑法 |
 | 12-29 | 新增 `js/course.js`；`shape` 每段加上段落名稱 |
+| 12-30 | 新增 `js/body.js`、`js/body-data.js` 與產生工具 `tools/build-body.mjs` |
 | 12-30 | 跑法的 `goal` 改為 `ben` 與 `fit` |

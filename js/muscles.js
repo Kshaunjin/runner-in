@@ -17,7 +17,7 @@ const M=[
 {id:"glute-max",zh:"臀大肌",en:"Gluteus maximus",v:"back",d:1.05,
  p:[[0.085,0.92,-0.075,0.075,0.09,0.05,0]],
  ex:{"rRollGlute":"","rFig4":"","rWalk":"","bridge":"3 × 12","bss":"3 × 8／側","rdl":"3 × 8","msGM1":"","msGM2":""}},
-{id:"glute-med",zh:"臀中肌",en:"Gluteus medius",v:"side",d:0.95,
+{id:"glute-med",zh:"臀中肌",en:"Gluteus medius",v:"sideback",d:0.95,
  p:[[0.15,1,-0.02,0.05,0.055,0.042,0]],
  ex:{"rBallHip":"","rCrossSide":"","msGMd1":"","msGMd2":"","sideLeg":"3 × 15","bandWalk":"3 × 12 步／向","slRdl":"3 × 8／側"}},
 {id:"iliopsoas",zh:"髂腰肌",en:"Iliopsoas (hip flexor)",v:"front",d:0.95,
@@ -57,5 +57,5 @@ const M=[
  p:[[0.1,0.012,0.045,0.03,0.01,0.085,0]],
  ex:{"rTowelCalf":"","rFootRoll":"","msPl1":"","msPl2":"","towel":"3 × 15","shortFoot":"3 × 10，每下停 5 秒","calfRaise":"3 × 12"}}
 ];
-const VIEW={backhi:[0,.45,-1],front3q:[.7,.12,1],front:[0,.12,1],back:[0,.12,-1],side:[1,.08,.25],inner:[-.35,.1,1],bottom:[.3,-.55,.75],heel:[.25,-.6,-.75],top:[.35,.85,.75]};
+const VIEW={backhi:[0,.45,-1],front3q:[.7,.12,1],front:[0,.12,1],back:[0,.12,-1],side:[1,.08,.25],sideback:[1,.1,-.55],inner:[-.35,.1,1],bottom:[.3,-.55,.75],heel:[.25,-.6,-.75],top:[.35,.85,.75]};
 const byId=Object.fromEntries(M.map(m=>[m.id,m]));

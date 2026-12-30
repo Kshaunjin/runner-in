@@ -400,17 +400,38 @@ const INJ=[
 const INJ_BY=Object.fromEntries(INJ.map(x=>[x.id,x]));
 
 // ---------- 3D 痛點 ----------
-// SPOT：每種傷痛在 3D 人體上的痛點 [x,y,z]（公尺，只寫身體左側 x>0，右側自動對稱）；可以有好幾點。
+// SPOT：每種傷痛在 3D 人體（js/body.js）表面上的痛點 [x,y,z]（公尺，只寫身體左側 x>0，右側自動對稱）；可以有好幾點。
 // 鏡頭方向依 INJ_SIDE 的部位決定；需要指定時寫在 SPOT_VIEW。
 const SPOT={
-'plantar-fasciitis':[[.09,.006,-.03]],'metatarsal-sf':[[.1,.064,.1]],'extensor-tendinopathy':[[.1,.071,.045],[.1,.068,.075]],
-'metatarsalgia':[[.09,.006,.1],[.105,.006,.103]],'mortons-neuroma':[[.114,.01,.118]],
-'achilles-tendinopathy':[[.1,.11,-.035]],'ankle-sprain':[[.134,.062,.02]],'peroneal-tendinopathy':[[.128,.08,-.02]],'posterior-tibial':[[.07,.08,.004],[.062,.05,.03]],
-'mtss':[[.068,.16,.022],[.064,.2,.025],[.06,.24,.028]],'tibial-sf':[[.08,.2,.037]],'calf-strain':[[.085,.39,-.05]],'cecs':[[.13,.33,.043],[.128,.28,.04]],
-'pfps':[[.1,.5,.064]],'itbs':[[.147,.52,.012]],'patellar-tendinopathy':[[.1,.46,.05]],'pes-anserine':[[.064,.44,.028]],'meniscus':[[.058,.482,.018],[.142,.482,.018]],
-'hamstring-strain':[[.1,.72,-.067]],'gtps':[[.187,.93,.005]],'femoral-neck-sf':[[.08,.925,.095]],'high-hamstring':[[.075,.85,-.077]],
-'hip-flexor-strain':[[.105,.965,.09]],'piriformis':[[.085,.95,-.118]],'adductor-strain':[[.045,.83,.045]],
-'low-back-pain':[[.045,1.06,-.088]],'side-stitch':[[.115,1.19,.056]],'doms':[[.1,.72,.068],[.1,.72,-.067],[.1,.38,-.052]],'muscle-cramp':[[.1,.38,-.052],[.1,.7,-.067]]
+'plantar-fasciitis':[[.058,.009,-.045]],
+'metatarsal-sf':[[.11,.043,.055]],
+'extensor-tendinopathy':[[.085,.068,.012],[.098,.055,.04]],
+'metatarsalgia':[[.119,.008,.08],[.131,.008,.073]],
+'mortons-neuroma':[[.138,.012,.068]],
+'achilles-tendinopathy':[[.062,.085,-.067]],
+'ankle-sprain':[[.1,.054,-.028]],
+'peroneal-tendinopathy':[[.09,.07,-.052]],
+'posterior-tibial':[[.049,.068,-.034],[.054,.052,.008]],
+'mtss':[[.052,.15,-.032],[.053,.19,-.03],[.054,.23,-.026]],
+'tibial-sf':[[.066,.2,-.016]],
+'calf-strain':[[.05,.27,-.083]],
+'cecs':[[.111,.33,.005],[.106,.28,.004]],
+'pfps':[[.082,.46,.023]],
+'itbs':[[.119,.478,-.02]],
+'patellar-tendinopathy':[[.082,.428,.018]],
+'pes-anserine':[[.044,.4,.002]],
+'meniscus':[[.024,.449,-.015],[.116,.449,-.015]],
+'hamstring-strain':[[.085,.66,-.082]],
+'gtps':[[.159,.862,-.024]],
+'femoral-neck-sf':[[.085,.875,.017]],
+'high-hamstring':[[.055,.838,-.101]],
+'hip-flexor-strain':[[.1,.925,.028]],
+'piriformis':[[.085,.915,-.114]],
+'adductor-strain':[[.045,.8,.034]],
+'low-back-pain':[[.035,1.03,-.08]],
+'side-stitch':[[.126,1.13,.056]],
+'doms':[[.09,.66,.048],[.085,.66,-.082],[.06,.34,-.086]],
+'muscle-cramp':[[.083,.33,-.094],[.085,.64,-.081]]
 };
-const SPOT_VIEW={'meniscus':'front','femoral-neck-sf':'front','extensor-tendinopathy':'top','metatarsal-sf':'top','side-stitch':'front3q','adductor-strain':'front','pes-anserine':'inner','doms':'side','muscle-cramp':'back','cecs':'front3q','plantar-fasciitis':'heel'};
+const SPOT_VIEW={'gtps':'sideback','meniscus':'front','femoral-neck-sf':'front','extensor-tendinopathy':'top','metatarsal-sf':'top','side-stitch':'front3q','adductor-strain':'front','pes-anserine':'inner','doms':'side','muscle-cramp':'back','cecs':'front3q','plantar-fasciitis':'heel'};
 INJ.forEach(x=>{x.spot=SPOT[x.id]||[];x.view=SPOT_VIEW[x.id]||{ant:'front',post:'back',med:'inner',lat:'side',bot:'bottom',dor:'top'}[x.side]||'front'});
