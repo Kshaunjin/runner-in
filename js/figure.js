@@ -12,7 +12,7 @@ const loadFigure=()=>figP??=(async()=>{
   for(const m of M.mus){const a=mask[m]=new Float32Array(n);for(let k=0;k<n;k++)a[k]=rd()/31}
   const inv=M.bones.map(([,,m])=>new THREE.Matrix4().set(...m,0,0,0,1)),id=Object.fromEntries(M.bones.map((b,i)=>[b[0],i]));
   // 彎曲大的關節加一個「半角」關節，避免大幅彎曲時塌陷：[名稱, 父, 子, 子關節在父座標的位置]
-  const half=[];for(const S of['L','R']){const s=S==='L'?1:-1;half.push(['hipH'+S,'root','hp'+S,[s*.09,-.04,0]],['knH'+S,'hp'+S,'kn0'+S,[0,-.42,0]],['elH'+S,'hum'+S,'el0'+S,[0,-.28,0]],['shH'+S,'chest','hum'+S,[s*.19,.24,0]])}
+  const half=[];for(const S of['L','R']){const s=S==='L'?1:-1;half.push(['hipH'+S,'root','hp'+S,[s*.09,-.04,0]],['knH'+S,'hp'+S,'kn0'+S,[0,-.42,0]],['elH'+S,'hum'+S,'el0'+S,[0,-.28,0]],['shH'+S,'chest','hum'+S,[s*.168,.24,0]])}
   const names=M.bones.map(b=>b[1]),HI=half.map(([nm,p,c,o])=>{const a=new THREE.Matrix4().makeTranslation(-o[0],-o[1],-o[2]).multiply(inv[id[p]]),b=inv[id[c]],m=new THREE.Matrix4();for(let k=0;k<16;k++)m.elements[k]=(a.elements[k]+b.elements[k])/2;inv.push(m);names.push(nm);return[id[p],id[c],names.length-1]});
   const w=new Float32Array(names.length);
   for(let k=0;k<n;k++){w.fill(0);for(let c=0;c<4;c++)w[si[k*4+c]]+=sw[k*4+c];

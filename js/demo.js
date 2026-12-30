@@ -23,7 +23,7 @@ function buildDemo(){
     const head=B.head=G(neck,0,.07,0);bod(ell(head,.095,.11,.1,0,.08,.01,mat));
     const mk=(n,p,x,y,z,rad)=>{const o=new THREE.Object3D();o.position.set(x,y,z);p.add(o);MK[n]={o,r:rad}};
     for(const s of[1,-1]){const L=s>0?'L':'R';
-      sh[s]=G(chest,s*.19,.24,0,'YXZ');hum[s]=G(sh[s]);cap(hum[s],.045,.19,-.14,mat);
+      sh[s]=G(chest,s*.168,.24,0,'YXZ');hum[s]=G(sh[s]);cap(hum[s],.045,.19,-.14,mat);
       el[s]=G(hum[s],0,-.28,0);cap(el[s],.037,.17,-.12,mat);
       wr[s]=G(el[s],0,-.25,0,'YZX');bod(ell(wr[s],.022,.05,.035,0,-.05,0,mat));
       hp[s]=G(root,s*.09,-.04,0,'YXZ');cap(hp[s],.066,.29,-.21,mat);

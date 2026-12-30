@@ -35,7 +35,7 @@ w,fr,bk=[np.interp(Y,HD[:,0],HD[:,c]) for c in(1,2,3)];hd=((X/w)**2+((Z-(fr+bk)/
 solid=np.where(Y>1.485,hd,solid|hd)
 solid&=~((np.abs(X)<.055)&(Y>.74)&(Y<.93)&(Z>.052+np.clip((Y-.87)*.45,0,1)))  # 胯下前側收平
 sd=(ndi.distance_transform_edt(solid)-ndi.distance_transform_edt(~solid)).astype('f4')*H
-g1,g2,g3=[ndi.gaussian_filter(sd,s/H) for s in(.0028,.007,.012)]
+g1,g2,g3=[ndi.gaussian_filter(sd,s/H) for s in(.0028,.007,.016)]
 hand=sm(np.abs(X)+0*Y+0*Z,.19,.235)*(1-sm(Y,.88,.95));foot=1-sm(Y,.07,.11);fine=np.maximum(hand,foot);tor=sm(Y,.7,.8)*(1-sm(Y,1.38,1.46))*(1-sm(np.abs(X),.15,.2))
 F=g1*fine+(1-fine)*(g2*(1-tor)+g3*tor)
 v,f,_,_=marching_cubes(F,0.0);v=v*H+lo;f=f[:,::-1]
@@ -52,21 +52,22 @@ def Ry(a):a=np.radians(a);c,s=np.cos(a),np.sin(a);return np.array([[c,0,s],[0,1,
 def align(a,b):  # 轉到朝下（-y）
     d=np.subtract(b,a);d=d/np.linalg.norm(d);t=np.array([0,-1.,0]);x=np.cross(d,t);c=d@t;K=np.array([[0,-x[2],x[1]],[x[2],0,-x[0]],[-x[1],x[0],0]]);return np.eye(3)+K+K@K/(1+c)
 def M(R,sc,j,off=(0,0,0)):m=np.eye(4);m[:3,:3]=np.diag(sc)@R;m[:3,3]=np.array(off)-m[:3,:3]@np.array(j);return m
+# 三個數字是左右、上下、前後的比例；調這裡就能改胖瘦
 B=[];add=lambda name,obj,m:B.append((name,obj,m))
-add('root','root',M(np.eye(3),(1.04,1,1),(0,.928,-.022)));add('spine','spine',M(np.eye(3),(1.05,1,1),(0,.978,-.02)))
-add('chest','chest',M(np.eye(3),(1.12,1.08,1.02),(0,1.178,-.02)));add('neck','neck',M(np.eye(3),(1.05,1,1),(0,1.458,-.02)));add('head','head',M(np.eye(3),(1,1,1),(0,1.528,-.015)))
+add('root','root',M(np.eye(3),(.9,1,.86),(0,.928,-.022)));add('spine','spine',M(np.eye(3),(.86,1,.84),(0,.978,-.02)))
+add('chest','chest',M(np.eye(3),(.98,1.08,.86),(0,1.178,-.02)));add('neck','neck',M(np.eye(3),(.88,1,.88),(0,1.458,-.02)));add('head','head',M(np.eye(3),(.95,.97,.95),(0,1.528,-.015)))
 L=lambda a,b:np.linalg.norm(np.subtract(J[a],J[b]))
 hal=align(J['wr'],J['fg'])
 for s,S in((1,'L'),(-1,'R')):
     m=lambda R,sc,j,mir=np.diag([s,1,1]):(lambda q:np.block([[mir@q[:3,:3]@mir,(mir@q[:3,3])[:,None]],[np.zeros((1,3)),np.ones((1,1))]]))(M(R,sc,J[j]))
-    a=align(J['sh'],J['el']);add('hum'+S,'hum'+S,m(a,(1.04,.28/L('sh','el'),1.04),'sh'))
+    a=align(J['sh'],J['el']);add('hum'+S,'hum'+S,m(a,(.82,.28/L('sh','el'),.82),'sh'))
     a=align(J['el'],J['wr']);y=.25/L('el','wr')
-    for k,t in enumerate((0,-45,-90)):add(f'el{k}'+S,'el'+S,m(Ry(t)@a,(1.04,y,1.04),'el'))
-    add('wr'+S,'wr'+S,m(Ry(-90)@hal,(1.04,1.0,1.04),'wr'))
-    a=align(J['hp'],J['kn']);add('hp'+S,'hp'+S,m(a,(1.02,.42/L('hp','kn'),1.02),'hp'))
+    for k,t in enumerate((0,-45,-90)):add(f'el{k}'+S,'el'+S,m(Ry(t)@a,(.85,y,.85),'el'))
+    add('wr'+S,'wr'+S,m(Ry(-90)@hal,(.92,.97,.92),'wr'))
+    a=align(J['hp'],J['kn']);add('hp'+S,'hp'+S,m(a,(.84,.42/L('hp','kn'),.84),'hp'))
     a=align(J['kn'],J['an']);y=.41/L('kn','an')
-    for k,t in enumerate((0,-20)):add(f'kn{k}'+S,'kn'+S,m(Ry(t)@a,(1.02,y,1.02),'kn'))
-    add('an'+S,'an'+S,m(Ry(-20),(1.02,.067/.063,1.02),'an'))
+    for k,t in enumerate((0,-20)):add(f'kn{k}'+S,'kn'+S,m(Ry(t)@a,(.87,y,.87),'kn'))
+    add('an'+S,'an'+S,m(Ry(-20),(.95,.067/.063,1.0),'an'))
 ID={b[0]:i for i,b in enumerate(B)}
 # ---------- 3. 權重：先硬分區，再沿著表面擴散 ----------
 W=np.zeros((n,len(B)));ax=np.abs(v[:,0]);y,z=v[:,1],v[:,2];sd_=np.where(v[:,0]>=0,'L','R');nx=nr[:,0]*np.sign(v[:,0])
