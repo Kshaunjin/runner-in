@@ -16,8 +16,8 @@ async function loadBody(){
   const root=new THREE.Group(),mus={},pick=[];
   const solid=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.58,metalness:.08,side:THREE.DoubleSide,...o});
   const put=(g,mat,order=0)=>geo[g].map(q=>{const m=new THREE.Mesh(q,mat);m.renderOrder=order;root.add(m);return m});
-  const other=solid('#41699b'),bone=solid('#c3d6ea',{roughness:.7}),face=solid('#7fa9d2',{roughness:.65}),lip=solid('#6b93bd'),hair=solid('#2b4a75',{roughness:.8});
-  put('head',face);put('lip',lip);put('hair',hair);pick.push(...put('other',other),...put('boneL',bone),...put('boneC',bone));
+  const other=solid('#41699b'),bone=solid('#c3d6ea',{roughness:.7}),face=solid('#4a77aa',{roughness:.6});
+  put('head',face);pick.push(...put('other',other),...put('boneL',bone),...put('boneC',bone));
   for(const m of M){const mat=solid('#5b8fc4'),xr=new THREE.MeshBasicMaterial({color:'#ff6a3d',transparent:true,opacity:0,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});let ms;
     if(geo[m.id]){ms=put(m.id,mat);ms.forEach(x=>{const y=new THREE.Mesh(x.geometry,xr);y.renderOrder=3;y.visible=false;x.userData.xr=y;root.add(y)});m.ctr=geo[m.id][0].boundingBox.getCenter(new THREE.Vector3())}
     else ms=[1,-1].flatMap(s=>m.p.map(p=>{const x=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);x.position.set(s*(p[0]-.006),p[1],p[2]+.012);x.scale.set(p[3]*.85,p[4],p[5]*.5);root.add(x);
@@ -28,4 +28,4 @@ async function loadBody(){
     vertexShader:'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
     fragmentShader:'uniform float k;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.6)*k;gl_FragColor=vec4(vec3(.31,.82,1.)*f,f);}'});
   put('skin',skin,2);
-  return{root,mus,pick,shade:{other,bone,face,lip,hair}}}
+  return{root,mus,pick,shade:{other,bone,face}}}
