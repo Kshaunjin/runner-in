@@ -2,9 +2,8 @@
 // 資料來源：BodyParts3D, © The Database Center for Life Science（CC BY 4.0）
 // loadBody() 失敗（舊瀏覽器、檔案沒載到）時會丟出錯誤，主畫面就繼續用簡化人體。
 async function loadBody(){
-  if(!window.BODY)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=document.querySelector('script[src*="js/body.js"]').src.replace('body.js','body-data.js');s.onload=ok;s.onerror=no;document.head.append(s)});
-  const raw=Uint8Array.from(atob(BODY.z),c=>c.charCodeAt(0)),a=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  let o=0;const rd=()=>{let n=0,m=1,b;do{b=a[o++];n+=(b&127)*m;m*=128}while(b>127);return n%2?-(n+1)/2:n/2};
+  if(!window.BODY)await loadData('body');
+  const rd=await inflate(BODY.z);
   const geo={};
   for(const[g,mir,vc,ic]of BODY.meta){const v=new Float32Array(vc*3),ix=new Uint32Array(ic);
     for(let c=0;c<3;c++){let l=0;for(let k=0;k<vc;k++){l+=rd();v[k*3+c]=l/1e4}}

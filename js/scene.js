@@ -43,7 +43,6 @@ blob(skin,0,.94,-.01,.19,.11,.125);
 rod(skin,[0,1.46,0],[0,1.54,0],.045);
 blob(skin,0,1.64,.005,.095,.115,.105);
 const faceM=holo('#eafcff',.5,.9,1.4);const MCY=new THREE.Color('#7fd8ff'),MVIO=new THREE.Color('#a48dff');
-const face=makeFace(body,0,1.64,.005,faceM);let faceNext=performance.now()+6000;
 blob(faceM,0,1.115,.088,.009,.009,.005);
 function floorText(txt,z,flip){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.font='900 92px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,70);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),color:flip?'#a99cff':'#7fe3ff',transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -84,12 +83,12 @@ function hitSpot(e,px){const r=renderer.domElement.getBoundingClientRect();let b
   for(const o of spots){if(!shown(o.x)||facing(o)<-.1)continue;V3.copy(o.g.position).project(camera);
     const d=Math.hypot((V3.x+1)/2*r.width-(e.clientX-r.left),(1-V3.y)/2*r.height-(e.clientY-r.top));if(d<bd){bd=d;best=o.x}}return best}
 
-// 真實人體：背景載入，完成後換掉上面的簡化人體；載入失敗就繼續用簡化人體
-let real=null,bodyState=0;scene.add(camera);  // bodyState：0 未載入、1 載入中、2 完成或失敗
+// 真實人體：背景載入，上面的簡化人體平常隱藏，載入失敗才顯示
+let real=null,bodyState=0;body.visible=false;scene.add(camera);  // bodyState：0 未載入、1 載入中、2 完成或失敗
 {const key=new THREE.DirectionalLight('#ffffff',.62);key.position.set(-1.2,1.6,1.4);const rim=new THREE.DirectionalLight('#4fd2ff',.4);rim.position.set(1.6,.4,-1.2);
  for(const l of[key,rim]){camera.add(l);camera.add(l.target);l.target.position.set(0,0,-3)}scene.add(new THREE.HemisphereLight('#d5ecff','#1a2c55',.34))}
-function startBody(){bodyState=1;loadBody().then(b=>{real=b;bodyState=2;scene.add(b.root);body.visible=false;meshes.length=0;meshes.push(...b.pick);window.__body=b;
-  const x=INJ_BY[injSel];if(x)window.__focusInj(x);else if(injMus)focus(byId[injMus])}).catch(e=>{bodyState=2;console.warn('改用簡化人體',e)})}
+function startBody(){bodyState=1;loadBody().then(b=>{real=b;bodyState=2;scene.add(b.root);meshes.length=0;meshes.push(...b.pick);window.__body=b;
+  const x=INJ_BY[injSel];if(x)window.__focusInj(x);else if(injMus)focus(byId[injMus])}).catch(e=>{bodyState=2;body.visible=true;console.warn('改用簡化人體',e)})}
 const RC={idle:new THREE.Color('#5b8fc4'),back:new THREE.Color('#6f86cc'),dim:new THREE.Color('#38587f'),rel:new THREE.Color('#ffc35c'),sel:new THREE.Color('#ff6a3d'),t:new THREE.Color()};
 
 // floor rings + particles
@@ -134,7 +133,6 @@ function loop(now){
   if(!bodyState&&mode==='inj')startBody();  // 第一次進傷痛頁才下載
   T.value=now/1000;
   if(tw&&stepTween(tw,camera,controls.target,now))tw=null;
-  if(now>faceNext){face.rand();faceNext=now+5000+Math.random()*4000}face.tick(now);
   let bw=1;{const v=camera.position.clone().sub(controls.target),a=Math.atan2(v.x,v.z)*180/Math.PI;const wF=THREE.MathUtils.smoothstep(v.z/v.length(),-.35,.35);tintBy(wF,skin,faceM);bw=wF;C.idle.lerpColors(MVIO,MCY,wF);const f=Math.abs(a)<40?'front':Math.abs(a)>140?'back':'side';
    if(f+(a>0)!==faceState){faceState=f+(a>0);faceEl.textContent=f==='front'?'正面':f==='back'?'背面':(a>0?'左側面':'右側面');faceEl.dataset.f=f;
      document.querySelectorAll('.tools [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===f)))}}

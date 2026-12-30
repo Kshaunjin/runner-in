@@ -54,7 +54,14 @@ git clone --depth 1 https://github.com/ashemag/human-atlas ../human-atlas
 node tools/build-body.mjs ../human-atlas/public/models
 ```
 
-模型的形狀改變後，要重新確認 `js/injuries.js` 裡 `SPOT` 的痛點位置。
+動作示範的人形由另一個工具產生：
+
+```bash
+pip install numpy scipy scikit-image fast-simplification
+python3 tools/build-figure.py ../human-atlas/public/models
+```
+
+傷痛頁模型的形狀改變後，要重新確認 `js/injuries.js` 裡 `SPOT` 的痛點位置。
 
 ## 修改後上線
 
@@ -71,4 +78,5 @@ node tools/build-body.mjs ../human-atlas/public/models
 | 12-29 | 新增 `js/runs.js`，檢查腳本加入跑法 |
 | 12-29 | 新增 `js/course.js`；`shape` 每段加上段落名稱 |
 | 12-30 | 新增 `js/body.js`、`js/body-data.js` 與產生工具 `tools/build-body.mjs` |
+| 12-30 | 新增 `js/figure.js`、`js/figure-data.js` 與產生工具 `tools/build-figure.py` |
 | 12-30 | 跑法的 `goal` 改為 `ben` 與 `fit` |

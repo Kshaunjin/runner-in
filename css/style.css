@@ -225,4 +225,4 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 }
 @media(max-width:600px){#cRpe{display:none}.course .cbot{align-items:center}}
 .credit{font-size:12px;color:var(--mut);margin:10px 0 0}.credit a{color:inherit}
-.app:not(.inj) .credit{display:none}
+.app.runs .credit{display:none}

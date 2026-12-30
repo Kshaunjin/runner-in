@@ -45,11 +45,18 @@ function buildDemo(){
         hp[s].rotation.set(-o['hf'+L]*R,s*o['hr'+L]*R,s*o['ha'+L]*R);kn[s].rotation.x=o['kn'+L]*R;an[s].rotation.set(o['an'+L]*R,0,s*o['ev'+L]*R)}};
     return B}
   const A=makeBody(sk),{root,spine,chest,neck,head,sh,hum,el,wr,hp,kn,an,MK}=A,apply=A.apply;
-  const fm=holo('#eafcff',.5,.9,1.4),FW=new THREE.Vector3(),CP=new THREE.Vector3();const dface=makeFace(head,0,.08,.005,fm);
+  const FW=new THREE.Vector3(),CP=new THREE.Vector3();
   // 第二個人（幫忙按摩的人）：平常隱藏
-  const sk2=holo('#6ff0c0',.75,.03,2.0),fm2=holo('#eafcff',.4,.5,1.4),P2=makeBody(sk2);P2.root.visible=false;const pface=makeFace(P2.head,0,.08,.005,fm2);
+  const sk2=holo('#6ff0c0',.75,.03,2.0),P2=makeBody(sk2);P2.root.visible=false;
+  // 光滑人形：背景載入；幾何人形平常隱藏，只用來計算，載入失敗時才顯示
+  let fig=null,fig2=null;const prims=[];for(const B of[A,P2])B.root.traverse(o=>{if(o.userData.body)prims.push(o)});
+  let useGeo=false;for(const o of prims)o.visible=false;
+  sc.add(cam);{const key=new THREE.DirectionalLight('#ffffff',.62);key.position.set(-1.2,1.6,1.4);const rim=new THREE.DirectionalLight('#4fd2ff',.45);rim.position.set(1.6,.4,-1.2);
+    for(const l of[key,rim]){cam.add(l);cam.add(l.target);l.target.position.set(0,0,-3)}sc.add(new THREE.HemisphereLight('#d5ecff','#1a2c55',.36))}
+  loadFigure().then(F=>{fig=bindFigure(F,A,sc,'#5b93cf');fig2=bindFigure(F,P2,sc,'#4fae94');fig2.mesh.visible=false;
+    window.__fig=fig;if(st)load(st.mid,st.id,true)}).catch(e=>{console.warn('改用幾何人形',e);useGeo=true;for(const o of prims)o.visible=true;if(st)load(st.mid,st.id,true)});
   // 按壓點的光暈
-  const pressM=holo('#ffd36b',1.6,.35,1.4),pressGeo=new THREE.SphereGeometry(1,16,12);
+  const pressM=new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.85,depthTest:false,depthWrite:false}),pressGeo=new THREE.SphereGeometry(1,16,12);
   // floor
   for(const rr of[.4,.75,1.1]){const g=new THREE.BufferGeometry().setFromPoints(new THREE.Path().absarc(0,0,rr,0,Math.PI*2).getPoints(80));const l=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:'#4fd2ff',transparent:true,opacity:.32-rr*.15,blending:THREE.AdditiveBlending,depthWrite:false}));l.rotation.x=Math.PI/2;sc.add(l)}
   const props=new THREE.Group();sc.add(props);
@@ -78,7 +85,9 @@ function buildDemo(){
   const RC=new THREE.Raycaster(),IKK=['shf','sha','shh','sar','el'],LIM=[[-70,190],[-25,175],[-150,50],[-95,95],[0,155]];
   // 目標點 [x,y,z,dx,dy,dz]：從 (x,y,z) 沿方向 d 由外往內找到皮膚表面，再往外留一點手指的厚度
   function surf(q,on,Bd){const P=new THREE.Vector3(q[0],q[1],q[2]),d=new THREE.Vector3(q[3]??0,q[4]??0,q[5]??1).normalize(),bone=on?Bd.bones[on]:boneFor(P.x,P.y);
-    RC.set(P.clone().addScaledVector(d,.5),d.clone().negate());const hit=RC.intersectObjects(bone.children.filter(c=>c.userData.body||c.userData.mus),false)[0];
+    RC.set(P.clone().addScaledVector(d,.5),d.clone().negate());
+    if(fig&&Bd===A){fig.pose();const h=RC.intersectObject(fig.mesh,false).sort((a,b)=>a.point.distanceTo(P)-b.point.distanceTo(P))[0];if(h&&h.point.distanceTo(P)<.09)return{bone,loc:bone.worldToLocal(h.point.addScaledVector(d,(q[6]??.026)-.006))}}
+    const hit=RC.intersectObjects(bone.children.filter(c=>c.userData.body||c.userData.mus),false)[0];
     const w=hit?hit.point.clone().addScaledVector(d,q[6]??.026):P;return{bone,loc:bone.worldToLocal(w)}}
   function armSet(Bd,s,a){Bd.sh[s].rotation.set(-a[0]*R,s*a[2]*R,s*a[1]*R);Bd.hum[s].rotation.y=s*a[3]*R;Bd.el[s].rotation.x=-a[4]*R;Bd.sh[s].updateMatrixWorld(true)}
   function solve(N,g){const n=g.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(N[r][i])>Math.abs(N[p][i]))p=r;[N[i],N[p]]=[N[p],N[i]];[g[i],g[p]]=[g[p],g[i]];
@@ -115,7 +124,7 @@ function buildDemo(){
   function ikStep(o,u){if(!st||!st.ik.length)return;
     if(st.pp){const n=st.pp.length,a=st.pp[st.i%n],b=st.pp[(st.i+1)%st.poses.length%n],po={};for(const k in a)po[k]=a[k]+(b[k]-a[k])*u;P2.apply(po);settleP2(po);st.po=po}
     for(const q of st.ik)runIK(q,q.Bd===A?o:st.po,st.clk)}
-  function load(mid,id){const ex=EX[id];
+  function load(mid,id,keep){const ex=EX[id];
     props.clear();for(const m of muscles)m.parent.remove(m);muscles=[];
     {const old=[];root.traverse(o=>{if(o.userData.prop)old.push(o)});for(const o of old)o.parent.remove(o)}
     boxes=[];rollers=[];balls=[];
@@ -123,7 +132,8 @@ function buildDemo(){
     apply(full({}));settle(full({}),{});
     const m=byId[mid];
     if(m)for(const s of[1,-1])for(const p of m.p){const w=new THREE.Vector3(s*p[0],p[1],p[2]),bone=boneFor(w.x,w.y),loc=bone.worldToLocal(w.clone());
-      const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mm);o.position.copy(loc);o.scale.set(p[3],p[4],p[5]);o.rotation.z=s*p[6];o.userData.mus=1;bone.add(o);muscles.push(o)}
+      const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mm);o.position.copy(loc);o.scale.set(p[3],p[4],p[5]);o.rotation.z=s*p[6];o.userData.mus=1;o.visible=useGeo;bone.add(o);muscles.push(o)}
+    if(fig){fig.paint(m?mid:'');fig2.mesh.visible=!!ex.pt}
     // 徒手按摩的目標點
     const ik=[],mkIK=(Bd,list)=>{for(const q of list||[]){const dot=new THREE.Mesh(pressGeo,pressM);props.add(dot);
       const a=surf(q.a,q.on,A),inA=x=>{if(!x)return null;const t=surf(x,q.on,A);return{bone:a.bone,loc:a.bone.worldToLocal(t.bone.localToWorld(t.loc))}};
@@ -156,8 +166,8 @@ function buildDemo(){
     const lines=(pr.lines||[]).map(([a,b])=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const l=new THREE.Line(g,bandM);props.add(l);return{a,b,g}});
     let ball=null;if(pr.ball){ball=new THREE.Mesh(new THREE.SphereGeometry(.075,20,16),pm);props.add(ball)}
     const grips=[];if(pr.grip)for(const s of[1,-1]){const g=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),pm);g.position.y=-.06;g.userData.prop=1;wr[s].add(g);grips.push(g)}
-    st={ex,mid,poses:ex.k.map(full),i:0,tt:0,lines,ball,grips,bar,plate,ik,clk:0,pp:ex.pt?(ex.pt.k||[{}]).map(full):null};dface.rand();
-    apply(st.poses[0]);settle(st.poses[0],ex);ikStep(st.poses[0],0);frame(ex.cam||'3q');
+    st={ex,mid,id,poses:ex.k.map(full),i:0,tt:0,lines,ball,grips,bar,plate,ik,clk:0,pp:ex.pt?(ex.pt.k||[{}]).map(full):null};
+    apply(st.poses[0]);settle(st.poses[0],ex);ikStep(st.poses[0],0);if(!keep)frame(ex.cam||'3q');
   }
   const P=new THREE.Vector3(),Q=new THREE.Vector3(),XV=new THREE.Vector3(1,0,0);
   const pt=(x,out)=>Array.isArray(x)?out.set(...x):MK[x].o.getWorldPosition(out);
@@ -178,9 +188,9 @@ function buildDemo(){
       if(st.plate){const c=new THREE.Vector3();for(const n of['heelL','toeL','heelR','toeR'])c.add(pt(n,P));c.multiplyScalar(.25);an[1].getWorldQuaternion(st.plate.quaternion);
         st.plate.position.copy(c).add(new THREE.Vector3(0,-.016,0).applyQuaternion(st.plate.quaternion))}
       const sq=.85+.15*Math.cos(now/220);for(const g of st.grips)g.scale.set(sq,1/sq,sq);
-      mm.uniforms.b.value=.22+.08*Math.sin(now/260)}
-    T.value=now/1000;dface.tick(now);if(P2.root.visible)pface.tick(now);if(dtw&&stepTween(dtw,cam,oc.target,now))dtw=null;
-    chest.getWorldDirection(FW);chest.getWorldPosition(CP);tintBy(THREE.MathUtils.smoothstep(FW.dot(cam.position.clone().sub(CP).normalize()),-.35,.35),sk,fm);oc.update();r.render(sc,cam);requestAnimationFrame(tick)}
+      mm.uniforms.b.value=.22+.08*Math.sin(now/260);if(fig){fig.pose();if(P2.root.visible)fig2.pose();fig.uni.pulse.value=.16+.07*Math.sin(now/260)}}
+    T.value=now/1000;if(dtw&&stepTween(dtw,cam,oc.target,now))dtw=null;
+    chest.getWorldDirection(FW);chest.getWorldPosition(CP);sk.uniforms.c.value.lerpColors(VIO,CY,THREE.MathUtils.smoothstep(FW.dot(cam.position.clone().sub(CP).normalize()),-.35,.35));oc.update();r.render(sc,cam);requestAnimationFrame(tick)}
   return{load,frame,size,mount,start(){if(running)return;running=true;last=0;requestAnimationFrame(tick)},setPlay(v){playing=v},setSpeed(v){speed=v}};
 }
 const dT=document.getElementById('dT'),dM=document.getElementById('dM'),dD=document.getElementById('dD'),dC=document.getElementById('dC'),dP=document.getElementById('dP'),dS=document.getElementById('dS');

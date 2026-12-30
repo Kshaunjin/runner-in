@@ -40,13 +40,16 @@ runner-tip/
 │   ├── holo.js         共用 3D 工具
 │   ├── body.js         真實 3D 人體：載入與上色
 │   ├── body-data.js    3D 人體資料（由工具產生）
+│   ├── figure.js       示範人形：載入、綁關節、染肌群
+│   ├── figure-data.js  示範人形資料（由工具產生）
 │   ├── scene.js        主畫面 3D 人體
 │   ├── demo.js         動作示範引擎
 │   └── main.js         啟動
 ├── docs/               依功能分類的說明文件
 ├── CHANGELOG.md        更新紀錄
 ├── tools/check.js      資料檢查
-└── tools/build-body.mjs 產生 3D 人體資料
+├── tools/build-body.mjs 產生傷痛頁 3D 人體資料
+└── tools/build-figure.py 產生示範人形資料
 ```
 
 `index.html` 裡 script 的順序有相依關係，調整前要注意。純前端、不需建置，用瀏覽器打開 `index.html` 即可；[three.js](https://threejs.org/) r147 從 CDN 載入。
@@ -66,7 +69,7 @@ node tools/check.js
 
 ## 3D 人體的來源與授權
 
-傷痛頁的 3D 人體取自 BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)。本專案經過挑選構造、減面、鏡射與重新上色；網頁用的簡化檔取自 [human-atlas](https://github.com/ashemag/human-atlas)。使用或修改 `js/body-data.js` 時，請保留這段出處。
+傷痛頁的 3D 人體與動作示範的人形取自 BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)。本專案經過挑選構造、減面、磨平、鏡射與重新上色；網頁用的簡化檔取自 [human-atlas](https://github.com/ashemag/human-atlas)。使用或修改 `js/body-data.js`、`js/figure-data.js` 時，請保留這段出處。
 
 ## 部署到 GitHub Pages
 
