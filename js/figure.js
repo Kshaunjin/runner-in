@@ -64,8 +64,8 @@ float sl=smoothstep(.115-ed,.115+ed,au)*(1.-smoothstep(.205-ed,.205+ed,af))*smoo
 vec3 navy=diffuseColor.rgb*vec3(.3,.36,.5);diffuseColor.rgb=mix(diffuseColor.rgb,navy,max(sh,sl));
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97)*(1.-.16*step(.172,vB.y)*step(vB.y,.18)),so);
 // 跑步背心：前低後高的圓領、挖袖、深色滾邊與亮綠側條
-float ax=abs(vB.x),back=smoothstep(.0,-.05,vB.z),neckY=mix(1.372,1.412,back)+13.*ax*ax,armX=.112+.55*pow(max(0.,1.36-vB.y),1.35)+.02*back;
-float dN=neckY-vB.y,dA=armX-ax,dv=min(min(dN,dA),(vB.y-.945)*1.);float vest=smoothstep(-ed,ed,dv)*(1.-smoothstep(.28,.36,vArm))*step(vB.y,1.5);
+float ax=abs(vB.x),back=smoothstep(.0,-.05,vB.z),neckY=mix(1.372,1.412,back)+13.*ax*ax,armX=.112+9.*pow(max(0.,1.36-vB.y),2.2)+.02*back;
+float dN=neckY-vB.y,dA=armX-ax,dv=min(min(dN,dA),(vB.y-.945)*1.);float vest=smoothstep(-ed,ed,dv)*max(step(vB.y,1.13)*(1.-step(.5,vArm)),step(ax,clamp(.151+(vB.y-1.15)*.2,.147,.168)))*step(vB.y,1.5);
 vec3 vc=mix(vec3(.88,.92,.97),vec3(.62,.86,.2),smoothstep(.0,.004,ax-.118+.25*max(0.,1.15-vB.y)*.3)*step(vB.y,1.27));
 vc=mix(vc,navy,1.-smoothstep(.007-ed,.007+ed,min(dN,dA)));diffuseColor.rgb=mix(diffuseColor.rgb,vc,vest);
 diffuseColor.rgb=mix(diffuseColor.rgb,hotC,hk);`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hotC*hk*pulse;')};
