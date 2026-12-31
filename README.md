@@ -40,7 +40,7 @@ runner-tip/
 │   ├── holo.js         共用 3D 工具
 │   ├── body.js         真實 3D 人體：載入與上色
 │   ├── body-data.js    3D 人體資料（由工具產生）
-│   ├── figure.js       示範人形：載入、綁關節、染肌群
+│   ├── figure.js       示範人形：載入、綁關節、染肌群、跑步穿著
 │   ├── figure-data.js  示範人形資料（由工具產生）
 │   ├── scene.js        主畫面 3D 人體
 │   ├── demo.js         動作示範引擎

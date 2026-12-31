@@ -61,6 +61,10 @@ pip install numpy scipy scikit-image fast-simplification
 python3 tools/build-figure.py ../human-atlas/public/models
 ```
 
+- 胖瘦由工具裡各部位的比例決定。
+- 原始站姿的上臂貼著身體，工具會沿貼合處把兩者切開到腋下（`cutx` 是切開的位置，`APEX` 是腋下高度）。改了胖瘦後，要用側棒式和舉手的動作確認手臂與身體之間沒有黏住。
+- 背心、跑褲、袖套、襪子的範圍與顏色，以及跑鞋和帽子，都寫在 `js/figure.js`，改這些不用重新產生資料。
+
 傷痛頁模型的形狀改變後，要重新確認 `js/injuries.js` 裡 `SPOT` 的痛點位置。
 
 ## 修改後上線
@@ -80,3 +84,4 @@ python3 tools/build-figure.py ../human-atlas/public/models
 | 12-30 | 新增 `js/body.js`、`js/body-data.js` 與產生工具 `tools/build-body.mjs` |
 | 12-30 | 新增 `js/figure.js`、`js/figure-data.js` 與產生工具 `tools/build-figure.py` |
 | 12-30 | 跑法的 `goal` 改為 `ben` 與 `fit` |
+| 12-31 | `js/figure.js` 加入跑步穿著；`tools/build-figure.py` 把上臂與軀幹切開 |
