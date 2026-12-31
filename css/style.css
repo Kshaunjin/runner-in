@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .rctl{display:flex;gap:6px}
 .app.demo .runstage{display:block}
 .app.demo .stage>canvas{display:none!important}
-.app.demo .tools,.app.demo .face,.app.demo .hint,.app.demo .tag,.app.demo .tip{display:none}
+.app.demo .tools,.app.demo .face,.app.demo .hint,.app.demo .tag,.app.demo .tip{display:none!important}
 .runlist .exi.on .ex{border-color:#ff6a3d;background:var(--card)}
 .runcue{margin:4px 0 8px;padding:8px 12px 10px 30px;background:var(--card);border-radius:10px;font-size:15px}
 .runcue li{margin:3px 0}

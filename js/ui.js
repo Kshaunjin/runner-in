@@ -30,7 +30,7 @@ function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id)
 
 // ---------- 模式切換與點選 ----------
 function setMode(m){
-  if(m===mode)return;mode=m;
+  if(m===mode)return;mode=m;document.getElementById('tip').style.display='none';
   const cats=!!CATS[m],play=cats;  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run');appEl.classList.toggle('inj',m==='inj');
