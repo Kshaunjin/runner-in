@@ -1,17 +1,19 @@
-// Runner Tip｜模式切換（動作／跑步／重訓／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
-let mode=null,q='';                                    // mode：move 動作、run 跑步、str 重訓、inj 傷痛
+// Runner Tip｜模式切換（動作／跑步／補給／重訓／傷痛）與右側面板：類別、部位、搜尋、清單、詳情
+let mode=null,q='';                                    // mode：move 動作、run 跑步、fuel 補給、str 重訓、inj 傷痛
 const CATS={move:['warm','drill','cool'],str:['str']};  // 動作、重訓各有哪些類別（runner.js 的 RUN）
 const lastCat={move:'warm',str:'str'},lastEx={};        // 記住每個模式選的類別、每個類別播放的動作
 let runCat='warm',runSel=null;                         // 目前的類別、播放中的動作
 let runsSel='easy',runsOpen=false,runsGrp=null,runsTab='ben';            // 跑步：左邊顯示的跑法、說明是否展開、類別篩選、說明分頁
+let fuelSel='gel',fuelPh='mid',fuelOpen=false,fuelGrp=null;              // 補給：選到的類別與時段、說明是否展開、時段篩選
 let injSel=null,injReg=null,injMus=null,itab='run';    // 傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
 const listEl=document.getElementById('list'),chipsEl=document.getElementById('chips'),h2El=document.getElementById('chipsTitle'),qEl=document.getElementById('q');
 const appEl=document.getElementById('app'),modeEl=document.querySelector('.mode');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chip=(k,id,name,on)=>`<button class="chip" data-${k}="${id}" aria-pressed="${on}">${esc(name)}</button>`;
-function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'跑步',str:'重訓',inj:'傷痛'}[mode];qEl.hidden=mode!=='inj';
+function renderChips(){const cats=CATS[mode];h2El.textContent={move:'動作',run:'跑步',fuel:'補給',str:'重訓',inj:'傷痛'}[mode];qEl.hidden=mode!=='inj';
   chipsEl.innerHTML=cats?(cats.length>1?RUN.filter(c=>cats.includes(c.id)).map(c=>chip('r',c.id,c.name,c.id===runCat)).join(''):'')
     :mode==='run'?RUNS_GROUP.map(g=>chip('p',g[0],g[1],g[0]===runsGrp)).join('')
+    :mode==='fuel'?FUEL_PH.map(g=>chip('f',g[0],g[1],g[0]===fuelGrp)).join('')
     :INJ_REGION.filter(r=>INJ.some(x=>x.region===r[0])).map(r=>chip('g',r[0],r[1],r[0]===injReg)).join('')}
 // 3D 上要亮黃色的肌群
 function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
@@ -33,12 +35,13 @@ function setMode(m){
   if(m===mode)return;mode=m;document.getElementById('tip').style.display='none';
   const cats=!!CATS[m],play=cats;  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
-  appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run');appEl.classList.toggle('inj',m==='inj');
-  window.__course.active(m==='run');
+  appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run'||m==='fuel');appEl.classList.toggle('fuel',m==='fuel');appEl.classList.toggle('inj',m==='inj');
+  window.__course.active(m==='run');window.__fuel.active(m==='fuel');
   if(window.__runMode)window.__runMode(play);
   if(cats)runCat=lastCat[m];
   renderChips();
   if(m==='run')runsShow();
+  else if(m==='fuel')fuelShow();
   else if(cats){setHash('');runPick(lastEx[runCat]||RUN.find(c=>c.id===runCat).items[0][2])}
   else if(injSel)openInj(injSel,true);
   else{setHash('#injuries');renderInj();if(window.__home)window.__home()}}
@@ -48,6 +51,7 @@ listEl.addEventListener('click',e=>{
   if(tb){const d=tb.closest('.det');const k=tb.dataset.t;if(mode==='run')runsTab=k;else itab=k;d.querySelectorAll('.dtab').forEach(b=>b.setAttribute('aria-selected',String(b===tb)));d.querySelectorAll('.dpane').forEach(p=>p.hidden=p.dataset.p!==k);return}
   const go=e.target.closest('[data-go]');
   if(go){const c=go.dataset.go;if(c==='inj'){injSel=null;resetSearch();setMode('inj')}else{lastCat.move=c;setMode('move')}return}
+  const fr=e.target.closest('[data-fuel]');if(fr){openFuel(fr.dataset.fuel,fr.dataset.ph);return}
   const rr=e.target.closest('[data-run]');if(rr){openRun(rr.dataset.run);return}
   if(e.target.closest('[data-clear]')){injMus=null;renderInj();return}
   const il=e.target.closest('[data-inj]');
@@ -59,6 +63,7 @@ listEl.addEventListener('click',e=>{
 chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if(b.dataset.r){runCat=lastCat[mode]=b.dataset.r;renderChips();runPick(RUN.find(c=>c.id===runCat).items[0][2]);return}
   if(b.dataset.p){runsGrp=runsGrp===b.dataset.p?null:b.dataset.p;renderChips();renderRuns();return}
+  if(b.dataset.f){fuelGrp=fuelGrp===b.dataset.f?null:b.dataset.f;renderChips();if(fuelGrp&&fuelGrp!==fuelPh){fuelOpen=false;if(FUEL_BY[fuelSel].at[fuelGrp])fuelPh=fuelGrp;else{fuelSel=FUEL.find(x=>x.at[fuelGrp]).id;fuelPh=fuelGrp}}fuelShow();return}
   injReg=injReg===b.dataset.g?null:b.dataset.g;injMus=null;
   if(injSel&&injReg&&INJ_BY[injSel].region!==injReg){injSel=null;setHash('#injuries')}
   renderChips();renderInj();if(!injSel&&window.__focus){if(injReg)window.__focusRegion(injReg);else window.__focus(null)}});
@@ -69,9 +74,12 @@ function pickMuscle(id){const m=injMus===id?null:id;resetSearch();injMus=m;injSe
 function pickSpot(id){injSel=null;if(!listed(INJ_BY[id]))resetSearch();renderChips();openInj(id)}
 // 「重設」按鈕
 function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips();renderInj()}
-// 依網址開啟：#run-跑法id 打開該跑法（例如 #run-tempo），#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是動作
+// 依網址開啟：#fuel 打開補給，#fuel-類別id 打開該類（例如 #fuel-gel），#run-跑法id 打開該跑法（例如 #run-tempo），#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是動作
 function fromHash(){const h=location.hash.slice(1);
   if(h==='injuries'){setMode('inj');return}
+  const fid=h.replace(/^fuel-/,'');
+  if(h==='fuel'){if(mode==='fuel'){fuelOpen=false;fuelShow()}else setMode('fuel');return}
+  if(fid!==h&&FUEL_BY[fid]){if(mode==='fuel'&&fuelSel===fid&&fuelOpen)return;fuelSel=fid;fuelPh=FUEL_BY[fid].at.mid?'mid':Object.keys(FUEL_BY[fid].at)[0];fuelOpen=true;fuelGrp=null;if(mode==='fuel'){renderChips();fuelShow(true)}else{setMode('fuel');fuelScroll()}return}
   const rid=h.replace(/^run-/,'');
   if(rid!==h&&RUNS_BY[rid]){runsSel=rid;runsOpen=true;if(mode==='run'){runsGrp=null;renderChips();runsShow(true)}else{setMode('run');runsScroll()}return}
   const id=h.replace(/^inj\//,'');  // 也接受酸痛地圖的舊網址 #inj/傷痛id
@@ -101,10 +109,30 @@ function renderRuns(){
 // 顯示目前的跑法：清單與左邊的強度圖
 function runsShow(scroll){const x=RUNS_BY[runsSel];setHash('#run-'+x.id);renderRuns();window.__course.show(x);if(scroll)runsScroll()}
 // 捲到目前跑法的標題列。標題列是 sticky，黏住時量不到原本的位置，所以用下方說明區往回推
-function runsScroll(){requestAnimationFrame(()=>{const r=listEl.querySelector(`.row[data-run="${runsSel}"]`),d=r&&r.nextElementSibling;if(!d)return;
+const runsScroll=()=>rowScroll(`.row[data-run="${runsSel}"]`);
+function rowScroll(css){requestAnimationFrame(()=>{const r=listEl.querySelector(css),d=r&&r.nextElementSibling;if(!d)return;
   const pan=listEl.closest('.panel'),own=getComputedStyle(pan).overflowY!=='visible',top=own?pan.getBoundingClientRect().top:document.getElementById('stage').getBoundingClientRect().bottom;
   (own?pan:window).scrollBy({top:d.getBoundingClientRect().top-r.offsetHeight-top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
 function openRun(id){runsOpen=runsSel===id?!runsOpen:true;runsSel=id;runsShow(runsOpen)}
+
+// ---------- 補給 ----------
+function fuelDetail(x,k){const a=x.at[k],oth=FUEL_PH.filter(([p])=>p!==k&&x.at[p]);
+  return `<div class="det rundet fueldet"><p class="fit"><b>時機</b>${esc(a.t)}</p>
+  <h4>怎麼吃</h4>${ul(a.how)}<h4>注意</h4>${ul(x.warn)}
+  ${oth.length?`<p class="msn">其他時段：${oth.map(([p,n])=>`<button class="injlink" data-fuel="${x.id}" data-ph="${p}">${n}</button>`).join('')}</p>`:''}
+  <p class="msn">證據${FUEL_EV[x.ev][0]}：${FUEL_EV[x.ev][1]}</p>
+  <details class="rules"><summary>參考來源</summary><ul class="srcs">${x.src.map(srcLi).join('')}</ul></details></div>`}
+function renderFuel(){
+  const top=`<ul class="fuelsafe">${FUEL_SAFE.map(t=>`<li>${t}</li>`).join('')}</ul><div class="grp">跑多久，補多少</div><dl class="plan fueltime">${FUEL_TIME.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+  const end=`<details class="rules runrules"><summary>補給原則</summary><ul>${FUEL_RULES.map(([t,s])=>`<li>${esc(t)}${s?`（<a href="${esc(s[1])}" target="_blank" rel="noopener">來源</a>）`:''}</li>`).join('')}</ul></details>
+  <p class="injnote">一般資訊，不能取代醫師或營養師的建議。${FUEL.some(x=>!x.rev.by)?'<span class="badge">內容審稿中</span>':''}</p>`;
+  listEl.innerHTML=top+FUEL_PH.filter(g=>!fuelGrp||g[0]===fuelGrp).map(([k,n])=>`<div class="grp">${n}</div>`+FUEL.filter(x=>x.at[k]).map(x=>{const on=x.id===fuelSel&&k===fuelPh,open=on&&fuelOpen;
+    return `<button class="row runrow fuelrow${on?' on':''}" data-fuel="${x.id}" data-ph="${k}" aria-expanded="${open}"><span class="dot v-${x.ev}" aria-hidden="true"></span><span><span class="n">${esc(x.zh)}</span><span class="e">${esc(x.at[k].eff)}</span></span><span class="ar"><span class="rp">${FUEL_EV[x.ev][0]}</span><i>▸</i></span></button>`+(open?fuelDetail(x,k):'')}).join('')).join('')+end}
+const fuelScroll=()=>rowScroll(`.row[data-fuel="${fuelSel}"][data-ph="${fuelPh}"]`);
+function fuelShow(scroll){setHash(fuelOpen?'#fuel-'+fuelSel:'#fuel');renderFuel();window.__fuel.show(fuelSel,fuelPh,fuelGrp);if(scroll)fuelScroll()}
+function openFuel(id,k){fuelOpen=fuelSel===id&&fuelPh===k?!fuelOpen:true;fuelSel=id;fuelPh=k;if(fuelGrp&&fuelGrp!==k){fuelGrp=null;renderChips()}fuelShow(fuelOpen)}
+// 點左邊時間軸的一列
+function pickFuel(id,k){fuelOpen=false;fuelSel=null;openFuel(id,k)}
 
 // ---------- 傷痛 ----------
 const REG_NAME=Object.fromEntries(INJ_REGION),norm=t=>String(t).toLowerCase().replace(/[\s’'()（）\-]/g,'');

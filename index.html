@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Runner Tip</title>
-<meta name="claude:search" content="Runner Tip：跑者用的訓練與傷痛查詢頁。動作有暖身、馬克操、收操；跑步介紹輕鬆跑、恢復跑、長跑、節奏跑、間歇跑、法特雷克等 13 種跑法與課表；重訓有 14 個跑者重訓動作，都有 3D 人形示範；傷痛收錄 29 種常見跑步傷痛的中英文名稱、症狀、就醫警訊、恢復方法與回跑進程，可依部位或名稱搜尋。Running workouts (easy, tempo, interval, fartlek, long run), warm-up, drills, stretching, strength and running injury guide with a 3D hologram body.">
+<meta name="claude:search" content="Runner Tip：跑者用的訓練與傷痛查詢頁。動作有暖身、馬克操、收操；跑步介紹輕鬆跑、恢復跑、長跑、節奏跑、間歇跑、法特雷克等 13 種跑法與課表；補給說明鹽糖、鹽錠、能量膠、能量果凍、胺基酸粉等 14 類在跑前、跑中、跑後的效果與時機；重訓有 14 個跑者重訓動作，都有 3D 人形示範；傷痛收錄 29 種常見跑步傷痛的中英文名稱、症狀、就醫警訊、恢復方法與回跑進程，可依部位或名稱搜尋。Running workouts (easy, tempo, interval, fartlek, long run), fueling (gels, salt, amino acids, caffeine), warm-up, drills, stretching, strength and running injury guide with a 3D hologram body.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <div class="app" id="app">
   <section class="stage" id="stage" aria-label="3D 人體模型">
     <div class="brand"><h1>Runner Tip</h1><p>跑前跑後怎麼練，痛了怎麼辦</p></div>
-    <nav class="mode" aria-label="模式"><button data-mode="move" aria-pressed="false">動作</button><button data-mode="run" aria-pressed="false">跑步</button><button data-mode="str" aria-pressed="false">重訓</button><button data-mode="inj" aria-pressed="false">傷痛</button></nav>
+    <nav class="mode" aria-label="模式"><button data-mode="move" aria-pressed="false">動作</button><button data-mode="run" aria-pressed="false">跑步</button><button data-mode="fuel" aria-pressed="false">補給</button><button data-mode="str" aria-pressed="false">重訓</button><button data-mode="inj" aria-pressed="false">傷痛</button></nav>
     <div class="runstage" id="runstage">
       <div class="runhost" id="runHost"></div>
       <div class="rview"><button data-c="front">正面</button><button data-c="side">側面</button><button data-c="3q">斜角</button></div>
@@ -24,6 +24,11 @@
       <div class="ctop"><div><span id="cSet"></span><b id="cNow"></b></div><div><b id="cEff"></b><span id="cTalk"></span></div></div>
       <svg id="cSvg" role="img" aria-label="強度圖"></svg>
       <div class="cbot"><div><p><b id="cName"></b><em id="cHr" hidden></em></p><span id="cRpe"></span></div><button id="cPlay">暫停</button></div>
+    </div>
+    <div class="course fuelbox" id="fuelbox" hidden>
+      <div class="ctop"><div><span id="fPh"></span><b id="fName"></b><span id="fWhen"></span></div><div><b id="fEv"></b><span id="fMain"></span></div></div>
+      <svg id="fSvg" role="img" aria-label="補給時間軸"></svg>
+      <p class="fkey"><i class="v-strong"></i>證據充足<i class="v-limited"></i>證據有限或慣例<span>點一列看說明</span></p>
     </div>
     <div class="tools">
       <button data-v="front">正面</button><button data-v="back">背面</button><button data-v="side">側面</button><button id="reset">重設</button>
@@ -69,8 +74,10 @@
 <script src="js/machines.js"></script>
 <script src="js/runner.js"></script>
 <script src="js/runs.js"></script>
+<script src="js/fuel.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/course.js"></script>
+<script src="js/fuelline.js"></script>
 <script src="js/holo.js"></script>
 <script src="js/body.js"></script>
 <script src="js/figure.js"></script>

@@ -226,3 +226,29 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 @media(max-width:600px){#cRpe{display:none}.course .cbot{align-items:center}}
 .credit{font-size:12px;color:var(--mut);margin:10px 0 0}.credit a{color:inherit}
 .app.runs .credit{display:none}
+/* 補給：時間軸與清單。版面沿用跑步（.app.runs） */
+.brand{max-width:calc(100% - 370px)}
+.fuelbox svg{max-height:620px}
+#fName{display:block;font-size:clamp(22px,2.6vw,32px);line-height:1.25;color:#fff}#fEv{display:block;font-size:17px;color:#fff}
+.fuelbox .ctop{align-items:flex-start}.fuelbox #fWhen{font-size:16px;font-weight:700;color:#ffb08f}#fMain[hidden]{display:none}
+.fuelbox .ph{fill:#4fd2ff;fill-opacity:.05;stroke:#4fd2ff;stroke-opacity:.2}.fuelbox .ph.on{fill-opacity:.1;stroke-opacity:.55}
+.fuelbox .pt{font-size:15px;font-weight:700}.fuelbox .nm{font-size:14px}.fuelbox .ax{font-size:12px}.fuelbox .bs{font-size:13px;font-weight:700}
+.fuelbox .fr{cursor:pointer}.fuelbox .hit{fill:#4fd2ff;fill-opacity:0}.fuelbox .fr:hover .hit{fill-opacity:.1}.fuelbox .fr.on .hit{fill:#ff6a3d;fill-opacity:.16}
+.fuelbox .fb{fill:#4fd2ff;fill-opacity:.8;stroke:#4fd2ff}.fuelbox .v-limited .fb,.fuelbox .v-custom .fb{fill-opacity:.14;stroke-dasharray:4 3}
+.fuelbox .fr.on .fb{fill:#ff6a3d;stroke:#ff6a3d}.fuelbox .fr.on .nm{font-weight:700}.fuelbox .dim{opacity:.25}.fuelbox.one .dim{opacity:.6}.fuelbox.one .fr{cursor:default}
+.fkey{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:#9fdcff}.fkey i{width:22px;height:10px;border-radius:5px;border:1px solid #4fd2ff;background:rgba(79,210,255,.8)}
+.fkey .v-limited{margin-left:12px;background:rgba(79,210,255,.14);border-style:dashed}.fkey span{margin-left:auto}.fuelbox.one .fkey{display:none}
+.row .dot.v-strong{background:#2bb6ea;opacity:1}.row .dot.v-limited{background:none;border:2px solid #2bb6ea;opacity:1}.row .dot.v-custom{background:none;border:2px dotted var(--mut);opacity:1}
+.row.fuelrow[aria-expanded=true] .v-strong{background:#2bb6ea}.row.fuelrow[aria-expanded=true] .v-limited,.row.fuelrow[aria-expanded=true] .v-custom{background:none}
+.fuelsafe{margin:2px 0 0;padding:10px 12px 10px 28px;border:1px solid color-mix(in srgb,var(--hot) 45%,transparent);border-radius:10px;font-size:14px}.fuelsafe li+li{margin-top:6px}
+.fueltime dt{width:6.6em;color:var(--ink);font-weight:700}.fueldet .msn .injlink+.injlink{margin-left:12px}
+@media(max-width:600px){
+  .brand{max-width:none}
+  .mode{gap:2px;right:10px}.mode button{padding:0 6px}
+  #fName{font-size:20px}#fEv{font-size:14px}.fuelbox #fWhen{font-size:14px}.fuelbox .ctop{gap:8px}
+}
+@media(max-width:1000px){.brand p{display:none}}
+@media(max-width:600px){
+  .app.fuel .stage{height:34vh;min-height:284px}
+  .app.fuel .row{scroll-margin-top:max(34vh,284px)}.app.fuel .row[aria-expanded=true]{top:max(34vh,284px)}
+}

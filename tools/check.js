@@ -2,8 +2,8 @@
 // 檢查必填欄位、肌群 id、示範 id、容易混淆的傷痛 id、跑法資料；有錯誤時以非 0 結束。
 const fs=require('fs'),path=require('path');
 const dir=path.join(__dirname,'..','js');
-let src='';for(const f of['muscles','exercises','recovery','machines','massage','runner','runs','injuries'])src+=fs.readFileSync(path.join(dir,f+'.js'),'utf8')+'\n';
-const {M,EX,RUN,RUNS,RUNS_GROUP,INJ,INJ_REGION,VIEW}=new Function(src+';return {M,EX,RUN,RUNS,RUNS_GROUP,INJ,INJ_REGION,VIEW}')();
+let src='';for(const f of['muscles','exercises','recovery','machines','massage','runner','runs','fuel','injuries'])src+=fs.readFileSync(path.join(dir,f+'.js'),'utf8')+'\n';
+const {M,EX,RUN,RUNS,RUNS_GROUP,FUEL,FUEL_PH,FUEL_EV,INJ,INJ_REGION,VIEW}=new Function(src+';return {M,EX,RUN,RUNS,RUNS_GROUP,FUEL,FUEL_PH,FUEL_EV,INJ,INJ_REGION,VIEW}')();
 const mus=new Set(M.map(m=>m.id)),regions=new Set(INJ_REGION.map(r=>r[0])),ids=new Set(INJ.map(x=>x.id));
 const errs=[],err=(id,msg)=>errs.push(`${id}: ${msg}`);
 const need=['id','zh','en','region','tier','muscles','sum','sym','red','run','diff','src','rev'],needFull=['cause','test','rec','ms','tr','back','prevent'];
@@ -39,7 +39,19 @@ for(const x of RUNS){const id='RUNS/'+x.id;
   for(const i of x.inj||[])if(!ids.has(i))err(id,`傷痛不存在：${i}`);
   for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');
 }
+const seenF=new Set(),phs=FUEL_PH.map(p=>p[0]);
+for(const x of FUEL){const id='FUEL/'+x.id;
+  if(seenF.has(x.id)||!/^[a-z0-9-]+$/.test(x.id))err(id,'id 重複或格式不正確');seenF.add(x.id);
+  for(const k of['zh','main','ev','at','warn','src','rev'])if(!x[k]||(Array.isArray(x[k])&&!x[k].length))err(id,`缺少 ${k}`);
+  if(!FUEL_EV[x.ev])err(id,`證據等級不存在：${x.ev}`);
+  if(!Object.keys(x.at).length)err(id,'at 至少要有一個時段');
+  for(const[k,a]of Object.entries(x.at)){if(!phs.includes(k)){err(id,`時段不存在：${k}`);continue}
+    for(const f of['eff','t','s','how','bar'])if(!a[f]||(Array.isArray(a[f])&&!a[f].length))err(id,`${k} 缺少 ${f}`);
+    const b=a.bar,ok=k==='mid'&&typeof b==='number'?b>0&&b<9:Array.isArray(b)&&b.length===2&&(k==='pre'?b[0]<=240&&b[0]>b[1]&&b[1]>=0:b[0]>=0&&b[0]<b[1]&&b[1]<=(k==='mid'?1:120));
+    if(!ok)err(id,`${k} 的 bar 格式不正確`)}
+  for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');
+}
 const used=new Set([...RUN.flatMap(c=>c.items.map(i=>i[2])),...INJ.flatMap(x=>[...(x.rec||[]),...(x.ms||[]),...(x.tr||[])])]);
 const idle=Object.keys(EX).filter(k=>!used.has(k));if(idle.length)console.log('沒有用到的示範：'+idle.join('、'));
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} 個錯誤`);process.exit(1)}
-console.log(`通過：示範動作 ${RUN.reduce((n,c)=>n+c.items.length,0)} 個，${RUNS.length} 種跑法，${INJ.length} 種傷痛，0 個錯誤`);
+console.log(`通過：示範動作 ${RUN.reduce((n,c)=>n+c.items.length,0)} 個，${RUNS.length} 種跑法，${FUEL.length} 類補給，${INJ.length} 種傷痛，0 個錯誤`);

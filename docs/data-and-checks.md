@@ -8,6 +8,7 @@
 | --- | --- |
 | `js/runner.js` | 動作與重訓的清單 `RUN` |
 | `js/runs.js` | 跑法 `RUNS`、排課原則 `RUNS_RULES` |
+| `js/fuel.js` | 補給 `FUEL`、依時間的建議 `FUEL_TIME`、安全提醒 `FUEL_SAFE`、補給原則 `FUEL_RULES` |
 | `js/injuries.js` | 傷痛 `INJ`、痛點座標 `SPOT` |
 | `js/muscles.js` | 肌群 `M` |
 | `js/exercises.js`、`recovery.js`、`massage.js`、`machines.js` | 示範動作 |
@@ -32,6 +33,19 @@
 
 `shape` 要和 `plan.adv` 一致，檢查腳本不會比對這一點，改課表時要一起改。
 
+## 補給的欄位
+
+| 欄位 | 說明 |
+| --- | --- |
+| `id` | 小寫英文、數字與連字號，也用在網址 `#fuel-id` |
+| `zh`、`main` | 名稱、主要補什麼 |
+| `ev` | 證據等級：`strong` 充足、`limited` 有限、`custom` 慣例 |
+| `at` | 各時段的內容：`pre` 跑前、`mid` 跑中、`post` 跑後，沒有的時段不寫 |
+| `at.*.eff`、`t`、`s`、`how` | 效果、什麼時候吃、手機時間軸上的短寫法、怎麼吃 |
+| `at.*.bar` | 時間軸位置。`pre` 是起跑前的分鐘 `[240, 60]`；`post` 是跑完後的分鐘 `[0, 120]`；`mid` 是 `[0, 1]` 之間的範圍，或寫次數 |
+| `warn` | 注意事項 |
+| `src`、`rev` | 參考來源、審稿人與日期 |
+
 ## 檢查腳本
 
 ```bash
@@ -42,6 +56,7 @@ node tools/check.js
 
 - 動作：引用的示範與肌群是否存在
 - 跑法：必填欄位、類別、用力程度範圍、強度圖格式、傷痛 id、來源網址
+- 補給：必填欄位、證據等級、時段、時間軸位置、來源網址
 - 傷痛：必填欄位、部位、燈號、肌群與示範 id、痛點座標、來源網址；只提供就醫資訊的傷痛必須是紅燈，且不能有恢復動作
 
 ## 重新產生 3D 人體
@@ -85,3 +100,4 @@ python3 tools/build-figure.py ../human-atlas/public/models
 | 12-30 | 新增 `js/figure.js`、`js/figure-data.js` 與產生工具 `tools/build-figure.py` |
 | 12-30 | 跑法的 `goal` 改為 `ben` 與 `fit` |
 | 12-31 | `js/figure.js` 加入跑步穿著；`tools/build-figure.py` 把上臂與軀幹切開 |
+| 12-31 | 新增 `js/fuel.js`、`js/fuelline.js`，檢查腳本加入補給 |

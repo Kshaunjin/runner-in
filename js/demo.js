@@ -207,7 +207,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&dOpen)closeDemo()});
 dP.addEventListener('click',()=>{const p=dP.textContent==='暫停';D.setPlay(!p);dP.textContent=p?'播放':'暫停'});
 dS.addEventListener('click',()=>{const s=dS.getAttribute('aria-pressed')!=='true';D.setSpeed(s?.45:1);dS.setAttribute('aria-pressed',String(s))});
 dlg.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>D&&D.frame(b.dataset.c,true)));
-window.__demoOpen=()=>dOpen||inStage||mode==='run';  // 主畫面人體看不到時暫停繪製
+window.__demoOpen=()=>dOpen||inStage||mode==='run'||mode==='fuel';  // 主畫面人體看不到時暫停繪製
 // ---------- 動作、重訓模式：示範直接播在左邊大畫面 ----------
 const rHost=document.getElementById('runHost'),rN=document.getElementById('rN'),rD=document.getElementById('rD'),rP=document.getElementById('rP'),rS=document.getElementById('rS');
 window.__runMode=on=>{inStage=on;if(!D){if(!on)return;D=buildDemo()}
