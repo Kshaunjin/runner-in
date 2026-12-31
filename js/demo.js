@@ -53,7 +53,7 @@ function buildDemo(){
   let useGeo=false;for(const o of prims)o.visible=false;
   sc.add(cam);{const key=new THREE.DirectionalLight('#ffffff',.62);key.position.set(-1.2,1.6,1.4);const rim=new THREE.DirectionalLight('#4fd2ff',.45);rim.position.set(1.6,.4,-1.2);
     for(const l of[key,rim]){cam.add(l);cam.add(l.target);l.target.position.set(0,0,-3)}sc.add(new THREE.HemisphereLight('#d5ecff','#1a2c55',.36))}
-  loadFigure().then(F=>{fig=bindFigure(F,A,sc,'#5b93cf');fig2=bindFigure(F,P2,sc,'#4fae94');fig2.mesh.visible=false;
+  loadFigure().then(F=>{fig=bindFigure(F,A,sc,'#5b93cf');fig2=bindFigure(F,P2,sc,'#4fae94');fig2.show(false);
     window.__fig=fig;if(st)load(st.mid,st.id,true)}).catch(e=>{console.warn('改用幾何人形',e);useGeo=true;for(const o of prims)o.visible=true;if(st)load(st.mid,st.id,true)});
   // 按壓點的光暈
   const pressM=new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.85,depthTest:false,depthWrite:false}),pressGeo=new THREE.SphereGeometry(1,16,12);
@@ -133,7 +133,7 @@ function buildDemo(){
     const m=byId[mid];
     if(m)for(const s of[1,-1])for(const p of m.p){const w=new THREE.Vector3(s*p[0],p[1],p[2]),bone=boneFor(w.x,w.y),loc=bone.worldToLocal(w.clone());
       const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mm);o.position.copy(loc);o.scale.set(p[3],p[4],p[5]);o.rotation.z=s*p[6];o.userData.mus=1;o.visible=useGeo;bone.add(o);muscles.push(o)}
-    if(fig){fig.paint(m?mid:'');fig2.mesh.visible=!!ex.pt}
+    if(fig){fig.paint(m?mid:'');fig2.show(!!ex.pt);const bare=mid==='plantar'||!!ex.ik;fig.barefoot(bare);fig2.barefoot(false)}
     // 徒手按摩的目標點
     const ik=[],mkIK=(Bd,list)=>{for(const q of list||[]){const dot=new THREE.Mesh(pressGeo,pressM);props.add(dot);
       const a=surf(q.a,q.on,A),inA=x=>{if(!x)return null;const t=surf(x,q.on,A);return{bone:a.bone,loc:a.bone.worldToLocal(t.bone.localToWorld(t.loc))}};

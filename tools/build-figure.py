@@ -34,6 +34,16 @@ HD=np.array([[1.44,.058,.012,-.072],[1.465,.053,.016,-.068],[1.485,.052,.022,-.0
 w,fr,bk=[np.interp(Y,HD[:,0],HD[:,c]) for c in(1,2,3)];hd=((X/w)**2+((Z-(fr+bk)/2)/((fr-bk)/2))**2<1)&(Y>1.45)&(Y<1.72)
 solid=np.where(Y>1.485,hd,solid|hd)
 solid&=~((np.abs(X)<.055)&(Y>.74)&(Y<.93)&(Z>.052+np.clip((Y-.87)*.45,0,1)))  # 胯下前側收平
+# 跑鞋（左腳）：腳撐大 5 公釐、補平腳趾，再加一圈鞋底
+fx,fy,fz=X[:,0,0]>.015,Y[0,:,0]<.13,slice(None);ft=solid[fx][:,fy];yy=Y[0,fy,0][None,:,None]
+ball=lambda r:(lambda g:(g**2).sum(0)<=(r/H)**2)(np.mgrid[[slice(-int(r/H),int(r/H)+1)]*3])
+up=ndi.binary_dilation(ndi.binary_closing(np.pad(ft,8),ball(.012))[8:-8,8:-8,8:-8],ball(.0055))&(yy<.084)
+pr=(ft&(yy<.035)).any(1);disk=ball(.02)[:,ball(.02).shape[1]//2,:];pr=ndi.binary_closing(np.pad(pr,10),disk)[10:-10,10:-10];pr=ndi.binary_dilation(pr,ball(.008)[:,2,:])
+so=pr[:,None,:]&(yy>-.007)&(yy<.021);S0=up|so
+ss=(ndi.distance_transform_edt(S0)-ndi.distance_transform_edt(~S0))*H;ss=ndi.gaussian_filter(ss,.0042/H)
+SV,SF,_,_=marching_cubes(ss,0.0);SV=SV*H+[X[fx][0,0,0],lo[1],lo[2]];SF=SF[:,::-1]
+SV,SF=fs.simplify(SV.astype('f4'),SF.astype('i4'),target_count=3600,agg=3)
+if np.einsum('ij,ij->i',SV[SF].mean(1)-SV.mean(0),np.cross(SV[SF[:,1]]-SV[SF[:,0]],SV[SF[:,2]]-SV[SF[:,0]])).sum()<0:SF=SF[:,::-1]
 sd=(ndi.distance_transform_edt(solid)-ndi.distance_transform_edt(~solid)).astype('f4')*H
 g1,g2,g3=[ndi.gaussian_filter(sd,s/H) for s in(.0028,.007,.016)]
 hand=sm(np.abs(X)+0*Y+0*Z,.19,.235)*(1-sm(Y,.88,.95));foot=1-sm(Y,.07,.11);fine=np.maximum(hand,foot);tor=sm(Y,.7,.8)*(1-sm(Y,1.38,1.46))*(1-sm(np.abs(X),.15,.2))
@@ -145,7 +155,14 @@ for c in range(3):vi(np.diff(f[:,c],prepend=0) if c==0 else f[:,c]-f[:,0])
 for c in range(4):vi(top[:,c])
 for c in range(4):vi(tb[:,c])
 for j in range(len(names)):vi(np.round(K[:,j]*31).astype(int))
+# 跑鞋直接存成腳踝關節的座標
+am=next(m for a,_,m in B if a=='anL');SV=SV@am[:3,:3].T+am[:3,3];u,iv=np.unique(SF,return_inverse=True);SV=SV[u];SF=iv.reshape(-1,3)
+o=np.lexsort((SV[:,2]//.008,SV[:,1]//.008));rk=np.empty(len(SV),int);rk[o]=np.arange(len(SV));SV=SV[o];SF=rk[SF];SF=np.stack([np.roll(t,-t.argmin()) for t in SF]);SF=SF[np.lexsort((SF[:,2],SF[:,1],SF[:,0]))]
+q=np.round(SV*1e4).astype(int)
+for c in range(3):vi(np.diff(q[:,c],prepend=0))
+for c in range(3):vi(np.diff(SF[:,c],prepend=0) if c==0 else SF[:,c]-SF[:,0])
+print('跑鞋',len(SV),len(SF),SV.min(0).round(3),SV.max(0).round(3))
 co=zlib.compressobj(9,8,-15);zz=co.compress(bytes(buf))+co.flush()
-meta=dict(n=n,t=len(f),mus=names,bones=[[a,b,[round(float(t),5) for t in m[:3].ravel()]] for a,b,m in B])
+meta=dict(n=n,t=len(f),sn=len(SV),st=len(SF),mus=names,bones=[[a,b,[round(float(t),5) for t in m[:3].ravel()]] for a,b,m in B])
 open('js/figure-data.js','w').write('// 動作示範的人形，由 tools/build-figure.py 產生，請不要手動修改。\n// BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International\nwindow.FIG={meta:'+json.dumps(meta,separators=(',',':'))+',z:"'+base64.b64encode(zz).decode()+'"};\n')
 print('頂點',n,'三角形',len(f),'KB',len(zz)*4//3//1024,{k:int((K[:,j]>.5).sum()) for j,k in enumerate(names)})
