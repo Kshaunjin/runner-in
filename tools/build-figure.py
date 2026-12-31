@@ -34,6 +34,9 @@ HD=np.array([[1.44,.058,.012,-.072],[1.465,.053,.016,-.068],[1.485,.052,.022,-.0
 w,fr,bk=[np.interp(Y,HD[:,0],HD[:,c]) for c in(1,2,3)];hd=((X/w)**2+((Z-(fr+bk)/2)/((fr-bk)/2))**2<1)&(Y>1.45)&(Y<1.72)
 solid=np.where(Y>1.485,hd,solid|hd)
 solid&=~((np.abs(X)<.055)&(Y>.74)&(Y<.93)&(Z>.052+np.clip((Y-.87)*.45,0,1)))  # 胯下前側收平
+# 上臂貼著身體的地方原本黏成一片，抬手時會被拉成膜：沿最薄處切開到腋下（高度 1.315）
+APEX=1.315;cutx=lambda y:np.interp(y,[1.1,1.15,1.18,1.22,1.26,1.3,1.32],[.143,.151,.1555,.163,.1675,.169,.169])
+CX=cutx(Y);solid&=~((np.abs(np.abs(X)-CX)<np.interp(Y,[1.28,APEX],[.0065,.004]))&(Y>1.1)&(Y<APEX))
 # 跑鞋（左腳）：腳撐大 5 公釐、補平腳趾，再加一圈鞋底
 fx,fy,fz=X[:,0,0]>.015,Y[0,:,0]<.13,slice(None);ft=solid[fx][:,fy];yy=Y[0,fy,0][None,:,None]
 ball=lambda r:(lambda g:(g**2).sum(0)<=(r/H)**2)(np.mgrid[[slice(-int(r/H),int(r/H)+1)]*3])
@@ -46,11 +49,15 @@ SV,SF=fs.simplify(SV.astype('f4'),SF.astype('i4'),target_count=3600,agg=3)
 if np.einsum('ij,ij->i',SV[SF].mean(1)-SV.mean(0),np.cross(SV[SF[:,1]]-SV[SF[:,0]],SV[SF[:,2]]-SV[SF[:,0]])).sum()<0:SF=SF[:,::-1]
 sd=(ndi.distance_transform_edt(solid)-ndi.distance_transform_edt(~solid)).astype('f4')*H
 g1,g2,g3=[ndi.gaussian_filter(sd,s/H) for s in(.0028,.007,.016)]
-hand=sm(np.abs(X)+0*Y+0*Z,.19,.235)*(1-sm(Y,.88,.95));foot=1-sm(Y,.07,.11);fine=np.maximum(hand,foot);tor=sm(Y,.7,.8)*(1-sm(Y,1.38,1.46))*(1-sm(np.abs(X),.15,.2))
+hand=sm(np.abs(X)+0*Y+0*Z,.19,.235)*(1-sm(Y,.88,.95));foot=1-sm(Y,.07,.11);slit=(1-sm(np.abs(np.abs(X)-CX),.012,.035))*sm(Y,1.08,1.12)*(1-sm(Y,APEX,APEX+.03));fine=np.maximum(np.maximum(hand,foot),slit);tor=sm(Y,.7,.8)*(1-sm(Y,1.38,1.46))*(1-sm(np.abs(X),.15,.2))
 F=g1*fine+(1-fine)*(g2*(1-tor)+g3*tor)
 v,f,_,_=marching_cubes(F,0.0);v=v*H+lo;f=f[:,::-1]
 n=len(v);G=coo_matrix((np.ones(len(f)*3),(f.ravel(),np.roll(f,1,1).ravel())),(n,n)).tocsr();from scipy.sparse.csgraph import connected_components as CC
 _,cl=CC(G,False);k=np.bincount(cl).argmax();f=f[cl[f[:,0]]==k]
+# 切開處的階梯紋：只在切面附近反覆取鄰點平均
+ww=((1-sm(np.abs(np.abs(v[:,0])-cutx(v[:,1])),.012,.03))*sm(v[:,1],1.09,1.13)*(1-sm(v[:,1],APEX+.005,APEX+.035)))[:,None]
+e=np.r_[f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]];e=np.r_[e,e[:,::-1]];Q=coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n)).tocsr();Q=diags(1/np.maximum(np.asarray(Q.sum(1)).ravel(),1))@Q
+for _ in range(45):v=v+ww*.6*(Q@v-v)
 v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_count=20000,agg=3);u,inv=np.unique(f,return_inverse=True);v=v[u].astype(float);f=inv.reshape(-1,3);n=len(v)
 fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
 if (np.einsum('ij,ij->i',v[f].mean(1)-v[f].mean(1).mean(0),fn).sum()<0):f=f[:,::-1];fn=-fn
@@ -85,7 +92,7 @@ def seg(a,b):
     a,b=np.array(J[a]),np.array(J[b]);p=np.c_[ax,y,z];t=((p-a)@(b-a))/((b-a)@(b-a));return t,np.linalg.norm(p-a-np.clip(t,0,1)[:,None]*(b-a),axis=1)
 tu,du=seg('sh','el');tf,df=seg('el','wr');th_,dh=seg('wr','fg')
 axis=np.interp(-y,[-1.39,-1.119,-.89,-.75],[.159,.209,.251,.272])
-arm=((y<1.335)&(ax>axis-.075)&((nx<-.05)|(ax>axis)|(y<1.0))&(np.minimum(np.minimum(du,df),dh)<.085)&(ax>.13))|((y>=1.335)&(ax>.152)&(y<1.46))
+arm=((y<APEX)&(ax>np.where(y>1.1,cutx(y),axis-.075))&(np.minimum(np.minimum(du,df),dh)<.09)&(ax>.13))|((y>=APEX)&(ax>.158)&(y<1.46))
 arm&=~((y<1.0)&(ax<.185))
 legc=np.where(z<-.03,.825,.85)+.3*ax;lt=np.clip((.466-y)/(.466-.075),0,1)
 for i in range(n):
