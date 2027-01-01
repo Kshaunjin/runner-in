@@ -47,7 +47,8 @@ runner-tip/
 │   ├── figure-data.js  示範人形資料（由工具產生）
 │   ├── scene.js        主畫面 3D 人體
 │   ├── demo.js         動作示範引擎
-│   └── main.js         啟動
+│   └── main.js         啟動，需要時才載入 3D
+├── img/                網站圖示與分享預覽圖
 ├── docs/               依功能分類的說明文件
 ├── CHANGELOG.md        更新紀錄
 ├── tools/check.js      資料檢查
@@ -55,7 +56,7 @@ runner-tip/
 └── tools/build-figure.py 產生示範人形資料
 ```
 
-`index.html` 裡 script 的順序有相依關係，調整前要注意。純前端、不需建置，用瀏覽器打開 `index.html` 即可；[three.js](https://threejs.org/) r147 從 CDN 載入。
+`index.html` 裡 script 的順序有相依關係，調整前要注意；3D 相關的程式（`holo`、`body`、`figure`、`scene`、`demo`）由 `main.js` 在需要時才載入。純前端、不需建置，用瀏覽器打開 `index.html` 即可；[three.js](https://threejs.org/) r147 從 CDN 載入。
 
 ## 修改內容
 

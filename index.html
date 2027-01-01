@@ -7,12 +7,27 @@
 <meta name="claude:search" content="Runner Tip：跑者用的訓練與傷痛查詢頁。動作有暖身、馬克操、收操；跑步介紹輕鬆跑、恢復跑、長跑、節奏跑、間歇跑、法特雷克等 13 種跑法與課表；補給說明鹽糖、鹽錠、能量膠、能量果凍、胺基酸粉等 14 類在跑前、跑中、跑後的效果與時機；重訓有 14 個跑者重訓動作，都有 3D 人形示範；傷痛收錄 29 種常見跑步傷痛的中英文名稱、症狀、就醫警訊、恢復方法與回跑進程，可依部位或名稱搜尋。Running workouts (easy, tempo, interval, fartlek, long run), fueling (gels, salt, amino acids, caffeine), warm-up, drills, stretching, strength and running injury guide with a 3D hologram body.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="theme-color" content="#07122e">
+<meta name="description" content="跑者的訓練與傷痛查詢：暖身、跑法課表、補給時機、重訓示範，以及 29 種跑步傷痛的恢復方法。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Runner Tip">
+<meta property="og:title" content="Runner Tip｜跑前跑後怎麼練，痛了怎麼辦">
+<meta property="og:description" content="暖身、跑法課表、補給時機、重訓示範，以及 29 種跑步傷痛的恢復方法。">
+<meta property="og:url" content="https://kshaunjin.github.io/runner-tip/">
+<meta property="og:image" content="https://kshaunjin.github.io/runner-tip/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div class="app" id="app">
   <section class="stage" id="stage" aria-label="3D 人體模型">
+    <p class="load3d" id="load3d" role="status" hidden>3D 載入中…</p>
     <div class="brand"><h1>Runner Tip</h1><p>跑前跑後怎麼練，痛了怎麼辦</p></div>
     <nav class="mode" aria-label="模式"><button data-mode="move" aria-pressed="false">動作</button><button data-mode="run" aria-pressed="false">跑步</button><button data-mode="fuel" aria-pressed="false">補給</button><button data-mode="str" aria-pressed="false">重訓</button><button data-mode="inj" aria-pressed="false">傷痛</button></nav>
     <div class="runstage" id="runstage">
@@ -64,8 +79,6 @@
     </div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/muscles.js"></script>
 <script src="js/exercises.js"></script>
 <script src="js/recovery.js"></script>
@@ -78,11 +91,6 @@
 <script src="js/ui.js"></script>
 <script src="js/course.js"></script>
 <script src="js/fuelline.js"></script>
-<script src="js/holo.js"></script>
-<script src="js/body.js"></script>
-<script src="js/figure.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/demo.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

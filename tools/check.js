@@ -20,12 +20,13 @@ for(const x of INJ){
   if(x.med)for(const k of['rec','ms','tr','back'])if(x[k]&&x[k].length)err(x.id,`med 傷痛不應有 ${k}`);
   for(const k of['rec','ms','tr'])for(const e of x[k]||[]){if(typeof e!=='string')err(x.id,`${k} 項目必須是字串`);else if(/^[A-Za-z][A-Za-z0-9]*$/.test(e)&&!EX[e])err(x.id,`${k} 示範不存在：${e}`)}
   for(const d of x.diff||[]){if(!Array.isArray(d)||d.length!==2)err(x.id,'diff 格式應為 [id, 說明]');else if(!ids.has(d[0]))err(x.id,`diff 指到不存在的傷痛：${d[0]}`);else if(d[0]===x.id)err(x.id,'diff 不能指向自己')}
-  for(const b of x.back||[])if(!Array.isArray(b)||b.length!==2||!b[0]||!b[1])err(x.id,'back 格式應為 [名稱, 條件]');
+  for(const b of x.back||[]){if(!Array.isArray(b)||b.length<2||b.length>3||!b[0]||!b[1])err(x.id,'back 格式應為 [名稱, 條件, 跑法 id（可省略）]');else if(b[2]&&!RUNS.some(r=>r.id===b[2]))err(x.id,`back 的跑法不存在：${b[2]}`)}
   for(const s of x.src||[])if(!Array.isArray(s)||!/^https:\/\//.test(s[1]||''))err(x.id,'src 格式應為 [標題, https 網址]');
   if(!x.spot||!x.spot.length||x.spot.some(p=>p.length!==3||p.some(n=>typeof n!=='number')||p[0]<0))err(x.id,'缺少 3D 痛點，或座標格式不是 [x,y,z]（x 要大於 0）');
   if(!VIEW[x.view])err(x.id,`鏡頭方向不存在：${x.view}`);
   if(!x.rev||!('by' in x.rev)||!('date' in x.rev))err(x.id,'rev 需有 by 與 date');
 }
+for(const c of RUN)for(const i of c.inj||[])if(!ids.has(i))err('RUN/'+c.id,`傷痛不存在：${i}`);
 for(const c of RUN)for(const i of c.items){if(!EX[i[2]])err('RUN/'+c.id,`示範不存在：${i[2]}`);if(!mus.has(i[3]))err('RUN/'+c.id,`肌群不存在：${i[3]}`)}
 const seenRun=new Set();
 for(const x of RUNS){const id='RUNS/'+x.id;

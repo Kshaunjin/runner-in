@@ -252,3 +252,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
   .app.fuel .stage{height:34vh;min-height:284px}
   .app.fuel .row{scroll-margin-top:max(34vh,284px)}.app.fuel .row[aria-expanded=true]{top:max(34vh,284px)}
 }
+/* 3D 載入提示、動作與傷痛互相連結 */
+.load3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:#9fdcff;font-size:14px;z-index:2}.load3d[hidden]{display:none}
+.app.runs .load3d{display:none}
+.exinj{margin:6px 0 0;font-size:14px}.exinj>b{display:block;margin-bottom:2px}.runlist .exinj{padding:0 14px 10px}
+.backlist .backrun{display:block;margin-top:2px}
+.runlist .exmore{margin:0;padding:0 14px 10px}.runlist .exmore .exinj{padding:4px 0 0}

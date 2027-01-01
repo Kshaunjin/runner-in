@@ -48,6 +48,8 @@
 
 跑法與傷痛可以加 `fuel` 連到補給：`'time'` 是「跑多久，補多少」，其餘寫 `'類別id:時段'`，例如 `'gel:mid'`。傷痛要再寫 `fuelNote`，說明為什麼連過去。
 
+傷痛的 `back` 每個階段是 `[名稱, 條件, 跑法id]`，跑法 id 可省略；有寫時會顯示「怎麼跑」的連結。
+
 ## 檢查腳本
 
 ```bash
@@ -103,3 +105,4 @@ python3 tools/build-figure.py ../human-atlas/public/models
 | 12-30 | 跑法的 `goal` 改為 `ben` 與 `fit` |
 | 12-31 | `js/figure.js` 加入跑步穿著；`tools/build-figure.py` 把上臂與軀幹切開 |
 | 12-31 | 新增 `js/fuel.js`、`js/fuelline.js`，檢查腳本加入補給 |
+| 01-02 | `back` 可以加跑法 id；3D 程式改由 `js/main.js` 依需要載入 |

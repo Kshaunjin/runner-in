@@ -2,7 +2,7 @@
 // RUN：每個類別有 id、名稱、說明 intro、動作 items：['名稱','建議量','示範id','主要肌群id']。
 // 示範沿用 exercises.js / recovery.js 的動作，暖身與馬克操的新動作定義在下方 EX。
 const RUN=[
-{id:'warm',name:'暖身',intro:'跑前 8–10 分鐘。先輕鬆跑或快走 5 分鐘讓身體變熱，再做動態伸展；跑前不建議長時間靜態拉筋。',items:[
+{id:'warm',name:'暖身',intro:'跑前 8–10 分鐘。先輕鬆跑或快走 5 分鐘讓身體變熱，再做動態伸展；跑前不建議長時間靜態拉筋。',inj:['hamstring-strain','calf-strain'],items:[
  ['輕鬆跑／原地慢跑','5 分鐘','jog','quads'],
  ['腿部前後擺盪','每腳 10–15 下','legSwing','iliopsoas'],
  ['腿部左右擺盪','每腳 10–15 下','legSwingSide','adductors'],
