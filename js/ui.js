@@ -51,7 +51,7 @@ listEl.addEventListener('click',e=>{
   if(tb){const d=tb.closest('.det');const k=tb.dataset.t;if(mode==='run')runsTab=k;else itab=k;d.querySelectorAll('.dtab').forEach(b=>b.setAttribute('aria-selected',String(b===tb)));d.querySelectorAll('.dpane').forEach(p=>p.hidden=p.dataset.p!==k);return}
   const go=e.target.closest('[data-go]');
   if(go){const c=go.dataset.go;if(c==='inj'){injSel=null;resetSearch();setMode('inj')}else{lastCat.move=c;setMode('move')}return}
-  const fr=e.target.closest('[data-fuel]');if(fr){openFuel(fr.dataset.fuel,fr.dataset.ph);return}
+  const fr=e.target.closest('[data-fuel]');if(fr&&mode!=='fuel'){goFuel(fr.dataset.fuel,fr.dataset.ph);return}if(fr){openFuel(fr.dataset.fuel,fr.dataset.ph);return}
   const rr=e.target.closest('[data-run]');if(rr){openRun(rr.dataset.run);return}
   if(e.target.closest('[data-clear]')){injMus=null;renderInj();return}
   const il=e.target.closest('[data-inj]');
@@ -92,7 +92,7 @@ const RUNS_TABS=[['ben','效益'],['how','怎麼跑'],['plan','課表'],['note',
 function runsDetail(x){
   const pane={
    ben:`${ul(x.ben)}<p class="fit"><b>適合</b>${esc(x.fit)}</p>`,
-   how:`${ul(x.how)}<p class="fit"><b>說話</b>${esc(x.talk)}</p><p class="fit"><b>避免</b>${x.wrong.map(esc).join('；')}</p>`,
+   how:`${ul(x.how)}<p class="fit"><b>說話</b>${esc(x.talk)}</p><p class="fit"><b>避免</b>${x.wrong.map(esc).join('；')}</p>${x.fuel?`<p class="fit"><b>補給</b>${fuelLinks(x.fuel)}</p>`:''}`,
    plan:`<dl class="plan"><div><dt>入門</dt><dd>${esc(x.plan.easy)}</dd></div><div><dt>進階</dt><dd>${esc(x.plan.adv)}</dd></div></dl><p class="msn">${x.wu?'課表前後各加 10–15 分鐘輕鬆跑。':''}跑前做<button class="injlink" data-go="warm">暖身</button>，跑後做<button class="injlink" data-go="cool">收操</button>。</p>`,
    note:`${x.inj.length?`<p>跑這種課時，留意這些傷：</p><p class="injs">${x.inj.map(i=>`<button class="injlink" data-inj="${i}">${esc(INJ_BY[i].zh)}</button>`).join('')}</p>`:x.back?'<p>傷後回跑：到<button class="injlink" data-go="inj">傷痛</button>找到你的傷，看「回跑進程」。</p>':'<p>有疼痛先停下來，到<button class="injlink" data-go="inj">傷痛</button>查可能的原因。</p>'}
     <details class="rules"><summary>參考來源</summary><ul class="srcs">${x.src.map(srcLi).join('')}</ul></details>`};
@@ -110,9 +110,9 @@ function renderRuns(){
 function runsShow(scroll){const x=RUNS_BY[runsSel];setHash('#run-'+x.id);renderRuns();window.__course.show(x);if(scroll)runsScroll()}
 // 捲到目前跑法的標題列。標題列是 sticky，黏住時量不到原本的位置，所以用下方說明區往回推
 const runsScroll=()=>rowScroll(`.row[data-run="${runsSel}"]`);
-function rowScroll(css){requestAnimationFrame(()=>{const r=listEl.querySelector(css),d=r&&r.nextElementSibling;if(!d)return;
+function rowScroll(css,pad=0){requestAnimationFrame(()=>{const r=listEl.querySelector(css),d=r&&r.nextElementSibling;if(!d)return;
   const pan=listEl.closest('.panel'),own=getComputedStyle(pan).overflowY!=='visible',top=own?pan.getBoundingClientRect().top:document.getElementById('stage').getBoundingClientRect().bottom;
-  (own?pan:window).scrollBy({top:d.getBoundingClientRect().top-r.offsetHeight-top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
+  (own?pan:window).scrollBy({top:d.getBoundingClientRect().top-r.offsetHeight-top-pad,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
 function openRun(id){runsOpen=runsSel===id?!runsOpen:true;runsSel=id;runsShow(runsOpen)}
 
 // ---------- 補給 ----------
@@ -123,7 +123,7 @@ function fuelDetail(x,k){const a=x.at[k],oth=FUEL_PH.filter(([p])=>p!==k&&x.at[p
   <p class="msn">證據${FUEL_EV[x.ev][0]}：${FUEL_EV[x.ev][1]}</p>
   <details class="rules"><summary>參考來源</summary><ul class="srcs">${x.src.map(srcLi).join('')}</ul></details></div>`}
 function renderFuel(){
-  const top=`<ul class="fuelsafe">${FUEL_SAFE.map(t=>`<li>${t}</li>`).join('')}</ul><div class="grp">跑多久，補多少</div><dl class="plan fueltime">${FUEL_TIME.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+  const top=`<ul class="fuelsafe">${FUEL_SAFE.map(t=>`<li>${t}</li>`).join('')}</ul><div class="grp" id="fuelTime">跑多久，補多少</div><dl class="plan fueltime">${FUEL_TIME.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
   const end=`<details class="rules runrules"><summary>補給原則</summary><ul>${FUEL_RULES.map(([t,s])=>`<li>${esc(t)}${s?`（<a href="${esc(s[1])}" target="_blank" rel="noopener">來源</a>）`:''}</li>`).join('')}</ul></details>
   <p class="injnote">一般資訊，不能取代醫師或營養師的建議。${FUEL.some(x=>!x.rev.by)?'<span class="badge">內容審稿中</span>':''}</p>`;
   listEl.innerHTML=top+FUEL_PH.filter(g=>!fuelGrp||g[0]===fuelGrp).map(([k,n])=>`<div class="grp">${n}</div>`+FUEL.filter(x=>x.at[k]).map(x=>{const on=x.id===fuelSel&&k===fuelPh,open=on&&fuelOpen;
@@ -131,6 +131,9 @@ function renderFuel(){
 const fuelScroll=()=>rowScroll(`.row[data-fuel="${fuelSel}"][data-ph="${fuelPh}"]`);
 function fuelShow(scroll){setHash(fuelOpen?'#fuel-'+fuelSel:'#fuel');renderFuel();window.__fuel.show(fuelSel,fuelPh,fuelGrp);if(scroll)fuelScroll()}
 function openFuel(id,k){fuelOpen=fuelSel===id&&fuelPh===k?!fuelOpen:true;fuelSel=id;fuelPh=k;if(fuelGrp&&fuelGrp!==k){fuelGrp=null;renderChips()}fuelShow(fuelOpen)}
+// 其他分頁連到補給的按鈕：'time' 是「跑多久，補多少」，其餘是 '類別id:時段'
+const fuelLinks=a=>`<span class="injs">${a.map(f=>{const[id,k]=f.split(':');return `<button class="injlink" data-fuel="${id}"${k?` data-ph="${k}"`:''}>${k?esc(FUEL_BY[id].zh):'跑多久，補多少'}</button>`}).join('')}</span>`;
+function goFuel(id,k){fuelGrp=null;fuelOpen=id!=='time';if(fuelOpen){fuelSel=id;fuelPh=k}setMode('fuel');if(fuelOpen)fuelScroll();else rowScroll('#fuelTime',18)}
 // 點左邊時間軸的一列
 function pickFuel(id,k){fuelOpen=false;fuelSel=null;openFuel(id,k)}
 
@@ -168,6 +171,7 @@ function injDetail(x){
   <div class="redbox"><h4>何時就醫</h4><p class="redlead">出現以下任一項，請先停跑並就醫：</p>${ul(INJ_RED)}<p class="redlead">這個傷痛特別要注意：</p>${ul(x.red)}</div>
   ${body}
   ${x.prevent?`<h4>預防</h4>${ul(x.prevent)}`:''}
+  ${x.fuel?`<h4>補給</h4><p>${esc(x.fuelNote)}</p><p>${fuelLinks(x.fuel)}</p>`:''}
   <h4>容易混淆</h4><ul>${x.diff.map(([id,t])=>INJ_BY[id]?`<li><button class="injlink" data-inj="${id}">${esc(INJ_BY[id].zh)}</button>：${esc(t)}</li>`:'').join('')}</ul>
   <h4>參考來源</h4><ul class="srcs">${x.src.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul><p class="rev">${rev}</p></div>`}
 function renderInj(){

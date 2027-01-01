@@ -51,6 +51,8 @@ for(const x of FUEL){const id='FUEL/'+x.id;
     if(!ok)err(id,`${k} 的 bar 格式不正確`)}
   for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');
 }
+// 跑法與傷痛連到補給的 id 與時段
+for(const x of[...RUNS,...INJ])if(x.fuel){for(const f of x.fuel){const[i,k]=f.split(':'),y=FUEL.find(z=>z.id===i);if(f!=='time'&&!(y&&y.at[k]))err(x.id,`補給連結不存在：${f}`)}if(x.region&&!x.fuelNote)err(x.id,'有 fuel 時要寫 fuelNote')}
 const used=new Set([...RUN.flatMap(c=>c.items.map(i=>i[2])),...INJ.flatMap(x=>[...(x.rec||[]),...(x.ms||[]),...(x.tr||[])])]);
 const idle=Object.keys(EX).filter(k=>!used.has(k));if(idle.length)console.log('沒有用到的示範：'+idle.join('、'));
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} 個錯誤`);process.exit(1)}

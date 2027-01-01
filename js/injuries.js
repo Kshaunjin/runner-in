@@ -381,6 +381,7 @@ const INJ=[
  back:[['疼痛消失','走路時完全不痛'],['恢復慢跑','用可以講話的速度跑 5 分鐘'],['恢復原配速','沒有再出現就慢慢加回']],
  diff:[['muscle-cramp','肌肉摸起來變硬、抽住，常在小腿或大腿']],
  prevent:['跑前 2 小時避免吃大餐或喝大量飲料','少量多次補水','起跑放慢，身體保持挺直'],
+ fuel:['meal:pre','water:pre'],fuelNote:'容易岔氣的人，正餐提早到起跑前 2 小時以上。',
  src:[['Morton & Callister（2015）：Exercise-Related Transient Abdominal Pain','https://pmc.ncbi.nlm.nih.gov/articles/PMC4281377']],rev:{by:'',date:''}},
 
 {id:'muscle-cramp',zh:'運動中抽筋',en:'Exercise-associated muscle cramps',alias:['抽筋','小腿抽筋','腳抽筋','cramp','EAMC'],
@@ -395,6 +396,7 @@ const INJ=[
  back:[['肌肉放鬆','走路 10 分鐘沒有再抽'],['隔天輕鬆跑','20 分鐘不痛'],['恢復原強度','下次長跑前半段放慢']],
  diff:[['calf-strain','突然刺痛後持續痛，墊腳無力'],['doms','隔天才開始痠，不會突然變硬']],
  prevent:['比賽配速不要比訓練快太多','高溫時減速並補充水分與電解質','每週小腿與大腿後側訓練'],
+ fuel:['water:mid','drink:mid','salt:mid'],fuelNote:'流汗多時補水和電解質，但沒有證據顯示鹽錠能預防抽筋。',
  src:[['OrthoInfo（AAOS）：Muscle Cramps','https://orthoinfo.aaos.org/en/diseases--conditions/muscle-cramps'],['Mayo Clinic：Muscle cramp','https://www.mayoclinic.org/diseases-conditions/muscle-cramp/symptoms-causes/syc-20350820']],rev:{by:'',date:''}}
 ];
 const INJ_BY=Object.fromEntries(INJ.map(x=>[x.id,x]));

@@ -3,6 +3,7 @@
 // ben：訓練效益。fit：適合誰。
 // plan.easy 入門、plan.adv 進階；wu 為 true 時，頁面會提醒課表前後加輕鬆跑。
 // shape：進階課表的強度圖，[分鐘, 用力程度, 段落名稱, 時間寫法（可省略）] 依序排列。inj：injuries.js 的傷痛 id。
+// fuel：連到補給（可省略），'time' 是「跑多久，補多少」，其餘寫 '類別id:時段'，例如 'gel:mid'。
 // 課表與傷痛對應都是初稿；審稿後填 rev，頁面上的「內容審稿中」就會消失。
 const RUNS_GROUP=[['easy','輕鬆'],['mid','中等'],['hard','高強度']];
 const rep=(n,...seg)=>Array.from({length:n},()=>seg).flat();
@@ -37,7 +38,7 @@ const RUNS=[
  ben:['提高基礎耐力，跑更遠也撐得住','習慣長時間在路上，順便練補水與補給'],fit:'準備半馬、全馬，或想跑更遠的人',
  how:['和輕鬆跑一樣慢','超過 1 小時要安排補水'],
  plan:{easy:'比近 30 天最長的一次多，但增加不超過一成',adv:'90–150 分鐘'},shape:[[120,3,'輕鬆跑']],
- wrong:['一次加太多：單次距離不要超過近 30 天最長一次的 110%'],inj:['itbs','pfps','plantar-fasciitis'],src:[RSRC.pt,RSRC.rw,RSRC.jd,RSRC.bj],rev:REV0},
+ wrong:['一次加太多：單次距離不要超過近 30 天最長一次的 110%'],inj:['itbs','pfps','plantar-fasciitis'],fuel:['time','gel:mid','drink:mid'],src:[RSRC.pt,RSRC.rw,RSRC.jd,RSRC.bj],rev:REV0},
 {id:'runwalk',group:'easy',zh:'走跑交替',en:'Run-walk',
  sum:'跑一段、走一段，適合新手與傷後回跑',rpe:[2,4],talk:T_FULL,
  ben:['撐得更久，肌肉痠痛與疲勞比較少','讓身體慢慢適應跑步的衝擊'],fit:'新手、停跑一陣子或傷後回跑的人',
@@ -55,7 +56,7 @@ const RUNS=[
  ben:['熟悉比賽配速的感覺','練習比賽時的補給'],fit:'準備全馬的人',
  how:['用實際做得到的目標配速','從頭到尾穩定跑'],
  plan:{easy:'沒有要跑全馬就不需要排',adv:'輕鬆跑 30 分鐘後，馬拉松配速 40–60 分鐘'},shape:[[30,3,'輕鬆跑'],[50,5.5,'馬拉松配速']],
- wrong:['目標訂太高，跑成節奏跑'],inj:['mtss','achilles-tendinopathy'],src:[RSRC.jd],rev:REV0},
+ wrong:['目標訂太高，跑成節奏跑'],inj:['mtss','achilles-tendinopathy'],fuel:['time','meal:pre','gel:mid'],src:[RSRC.jd],rev:REV0},
 {id:'tempo',group:'mid',zh:'節奏跑',en:'Tempo run',
  sum:'有點喘但穩得住，一口氣跑完',rpe:[6,7],talk:T_SHORT,hr:[88,92],
  ben:['提高能長時間維持的速度','延長撐住較快速度的時間'],fit:'準備 10 公里到全馬的人',
