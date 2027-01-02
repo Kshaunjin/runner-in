@@ -2,6 +2,7 @@
 let mode=null,q='';                                    // mode：move 動作、run 跑步、fuel 補給、str 重訓、inj 傷痛
 const CATS={move:['warm','drill','cool'],str:['str']};  // 動作、重訓各有哪些類別（runner.js 的 RUN）
 const lastCat={move:'warm',str:'str'},lastEx={};        // 記住每個模式選的類別、每個類別播放的動作
+let warmShort=false,moveLink=false;                    // 暖身是否用短版；是否從動作網址進來
 let runCat='warm',runSel=null;                         // 目前的類別、播放中的動作
 let runsSel='easy',runsOpen=false,runsGrp=null,runsTab='ben';            // 跑步：左邊顯示的跑法、說明是否展開、類別篩選、說明分頁
 let fuelSel='gel',fuelPh='mid',fuelOpen=false,fuelGrp=null,raceOn=false;              // 補給：選到的類別與時段、說明是否展開、時段篩選
@@ -20,9 +21,10 @@ function related(){const x=INJ_BY[injSel];if(x)return new Set(x.muscles);
   return new Set(injReg?INJ.filter(i=>i.region===injReg).flatMap(i=>i.muscles):[])}
 const setHash=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}savePos(h)};
 // 記住上次看的位置；網址沒有指定內容時，從那裡打開。瀏覽器不給存就略過
-function savePos(h){try{localStorage.setItem('runner-tip-pos',JSON.stringify({m:mode,h:h||'',c:runCat,x:lastEx[runCat],p:fuelPh,t:runsTab}))}catch(e){}}
+function savePos(h){try{localStorage.setItem('runner-tip-pos',JSON.stringify({m:mode,h:h||'',c:runCat,x:lastEx[runCat],p:fuelPh,t:runsTab,w:warmShort?1:0}))}catch(e){}}
 function restorePos(){let s;try{s=JSON.parse(localStorage.getItem('runner-tip-pos'))}catch(e){}
   if(!s||!s.m)return false;
+  warmShort=s.w===1;
   if(CATS[s.m]){const c=RUN.find(c=>c.id===s.c&&CATS[s.m].includes(c.id));if(c){lastCat[s.m]=c.id;if(c.items.some(i=>i[2]===s.x))lastEx[c.id]=s.x}setMode(s.m);return true}
   if(RUNS_TABS.some(t=>t[0]===s.t))runsTab=s.t;
   if(!/^#[a-z0-9-]+$/.test(s.h||''))return false;
@@ -38,17 +40,29 @@ function resetSearch(){injReg=null;injMus=null;q='';qEl.value=''}
 const injBtns=(a,t)=>`<span class="injs">${a.map(x=>`<button class="injlink" data-inj="${x.id}" data-it="${t}">${esc(x.zh)}</button>`).join('')}</span>`;
 function exInj(id){const k={str:'tr',cool:'rec'}[runCat],a=k&&id!=='rWalk'?INJ.filter(x=>(x[k]||[]).includes(id)):[];
   return a.length?`<p class="exinj"><b>${k==='tr'?'常用來預防或恢復':'恢復時也會用到'}</b>${injBtns(a.slice(0,5),k)}</p>${a.length>5?`<details class="rules exmore"><summary>還有 ${a.length-5} 種</summary><p class="exinj">${injBtns(a.slice(5),k)}</p></details>`:''}`:''}
+// 目前清單：暖身選短版時只留挑過的動作
+const runItems=(c,short=warmShort)=>short&&c.short?c.short.ids.map(id=>{const t=c.items.find(i=>i[2]===id),d=c.short.dose[id];return d?[t[0],d[0],t[2],t[3],{...t[4],s:d[1]}]:t}):c.items;
+function flowBox(c){if(mode!=='move')return'';
+  const seg=c.short?`<div class="chips flseg">${[[0,'完整版'],[1,'短版']].map(([v,t])=>`<button class="chip" data-short="${v}" aria-pressed="${!!v===warmShort}">${t} 約 ${flowMin(runItems(c,!!v))} 分鐘</button>`).join('')}</div>${warmShort?`<p class="msn">${esc(c.short.note)}</p>`:''}`:'';
+  return `${seg}<button class="flgo" data-flow>${window.__flow.on?'結束跟著做':`▶ 跟著做（約 ${flowMin(runItems(c))} 分鐘）`}</button>`}
 function renderRun(){const c=RUN.find(x=>x.id===runCat);
-  listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p>${mode==='move'?'<p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操。跑法請看「跑步」，肌力動作請看「重訓」。</p>':''}${c.inj?`<p class="exinj"><b>充分暖身有助於預防</b>${injBtns(c.inj.map(i=>INJ_BY[i]),'run')}</p>`:''}</div>
-  <ul class="runlist">${c.items.map(t=>{const on=t[2]===runSel,ex=EX[t[2]];
-    return `<li class="exi${on?' on':''}"><button class="ex" data-ex="${t[2]}" aria-current="${on}"><span class="exn">${esc(t[0])}<span class="dose">${esc(t[1])}</span></span><span class="play">${on?'播放中':'▶ 示範'}</span></button>${on&&ex?`<ol class="runcue">${ex.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${exInj(t[2])}`:''}</li>`}).join('')}</ul>`}
+  listEl.innerHTML=`<div class="runintro"><p>${esc(c.intro)}</p>${mode==='move'?'<p class="runflow">建議順序：暖身 → 馬克操 → 跑步主課表 → 收操。跑法請看「跑步」，肌力動作請看「重訓」。</p>':''}${c.inj?`<p class="exinj"><b>充分暖身有助於預防</b>${injBtns(c.inj.map(i=>INJ_BY[i]),'run')}</p>`:''}</div>${flowBox(c)}
+  <ul class="runlist">${runItems(c).map(t=>{const on=t[2]===runSel,ex=EX[t[2]];
+    return `<li class="exi${on?' on':''}"><button class="ex" data-ex="${t[2]}" aria-current="${on}"><span class="exn">${esc(t[0])}<span class="dose">${esc(t[1])}</span></span><span class="play">${on?'播放中':'▶ 示範'}</span></button>${on&&ex?`<ol class="runcue">${ex.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${exInj(t[2])}<p class="exinj"><button class="injlink" data-share="${t[2]}">分享這個動作</button> <span role="status"></span></p>`:''}</li>`}).join('')}</ul>`}
 // 選一個動作，左邊大畫面播示範
-function runPick(id){const t=RUN.find(x=>x.id===runCat).items.find(i=>i[2]===id);if(!t)return;runSel=lastEx[runCat]=id;renderRun();savePos('');
+// link 為 true 時，網址換成這個動作（例如 #move-aSkip）
+function runPick(id,link){const t=runItems(RUN.find(x=>x.id===runCat)).find(i=>i[2]===id);if(!t)return;runSel=lastEx[runCat]=id;renderRun();setHash(link?'#move-'+id:'');
   if(window.__runShow)window.__runShow(t[3],t[2],t[0],t[1])}
+
+// 手機用系統的分享；電腦複製網址
+async function shareMove(id,out){const t=RUN.flatMap(c=>c.items).find(i=>i[2]===id),url='https://kshaunjin.github.io/runner-tip/#move-'+id;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Runner Tip｜'+t[0],url});return}catch(e){if(e.name==='AbortError')return}}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}
+  out.textContent=ok?'已複製網址':url}
 
 // ---------- 模式切換與點選 ----------
 function setMode(m){
-  if(m===mode)return;mode=m;document.getElementById('tip').style.display='none';
+  if(m===mode)return;window.__flow.stop();mode=m;document.getElementById('tip').style.display='none';
   const cats=!!CATS[m],play=cats;  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run'||m==='fuel');appEl.classList.toggle('fuel',m==='fuel');appEl.classList.toggle('inj',m==='inj');
@@ -59,13 +73,16 @@ function setMode(m){
   renderChips();
   if(m==='run')runsShow();
   else if(m==='fuel')fuelShow();
-  else if(cats){setHash('');runPick(lastEx[runCat]||RUN.find(c=>c.id===runCat).items[0][2])}
+  else if(cats){const a=runItems(RUN.find(c=>c.id===runCat)),id=lastEx[runCat];runPick(a.some(i=>i[2]===id)?id:a[0][2],moveLink);moveLink=false}
   else if(injSel)openInj(injSel,true);
   else{setHash('#injuries');renderInj();if(window.__home)window.__home()}}
 modeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
 listEl.addEventListener('click',e=>{
   const tb=e.target.closest('.dtab');
   if(tb){const d=tb.closest('.det');const k=tb.dataset.t;if(mode==='run'){runsTab=k;savePos('#run-'+runsSel)}else itab=k;d.querySelectorAll('.dtab').forEach(b=>b.setAttribute('aria-selected',String(b===tb)));d.querySelectorAll('.dpane').forEach(p=>p.hidden=p.dataset.p!==k);return}
+  if(e.target.closest('[data-flow]')){if(window.__flow.on){window.__flow.stop();renderRun()}else window.__flow.start();return}
+  const sh=e.target.closest('[data-short]');if(sh){window.__flow.stop();warmShort=sh.dataset.short==='1';const a=runItems(RUN.find(c=>c.id===runCat));runPick(a.some(i=>i[2]===runSel)?runSel:a[0][2]);return}
+  const se=e.target.closest('[data-share]');if(se){shareMove(se.dataset.share,se.parentNode.querySelector('[role=status]'));return}
   const go=e.target.closest('[data-go]');
   if(go){const c=go.dataset.go;if(c==='inj'){injSel=null;resetSearch();setMode('inj')}else{lastCat.move=c;setMode('move')}return}
   if(e.target.closest('[data-race]')){goFuel('race');return}
@@ -76,10 +93,10 @@ listEl.addEventListener('click',e=>{
   if(il&&mode!=='inj'){resetSearch();injSel=il.dataset.inj;itab=il.dataset.it||'run';setMode('inj');return}
   if(il){if(il.classList.contains('injlink')){resetSearch();renderChips();injSel=null}openInj(il.dataset.inj);return}
   const x=e.target.closest('.ex');if(!x)return;
-  if(CATS[mode])runPick(x.dataset.ex);
+  if(CATS[mode]){if(window.__flow.on)window.__flow.go(x.dataset.ex);else runPick(x.dataset.ex,true)}
   else if(window.__demo)window.__demo(x.dataset.m,x.dataset.ex,x.dataset.d,x,x.dataset.k)});
 chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-  if(b.dataset.r){runCat=lastCat[mode]=b.dataset.r;renderChips();runPick(RUN.find(c=>c.id===runCat).items[0][2]);return}
+  if(b.dataset.r){window.__flow.stop();runCat=lastCat[mode]=b.dataset.r;renderChips();runPick(RUN.find(c=>c.id===runCat).items[0][2]);return}
   if(b.dataset.p){runsGrp=runsGrp===b.dataset.p?null:b.dataset.p;renderChips();renderRuns();return}
   if(b.dataset.f){fuelGrp=fuelGrp===b.dataset.f?null:b.dataset.f;renderChips();if(fuelGrp&&fuelGrp!==fuelPh){fuelOpen=false;if(FUEL_BY[fuelSel].at[fuelGrp])fuelPh=fuelGrp;else{fuelSel=FUEL.find(x=>x.at[fuelGrp]).id;fuelPh=fuelGrp}}fuelShow();return}
   injReg=injReg===b.dataset.g?null:b.dataset.g;injMus=null;
@@ -95,6 +112,9 @@ function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips()
 // 依網址開啟：#fuel 打開補給，#fuel-類別id 打開該類（例如 #fuel-gel），#run-跑法id 打開該跑法（例如 #run-tempo），#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是動作
 function fromHash(){const h=location.hash.slice(1);
   if(h==='injuries'){setMode('inj');return}
+  // #move-動作id：打開該動作（動作或重訓）
+  if(h.startsWith('move-')){const id=h.slice(5),c=RUN.find(c=>c.items.some(i=>i[2]===id));if(c){const m=CATS.str.includes(c.id)?'str':'move';lastCat[m]=c.id;lastEx[c.id]=id;if(c.short&&!c.short.ids.includes(id))warmShort=false;
+    if(mode===m){if(runCat===c.id&&runSel===id)return;window.__flow.stop();runCat=c.id;renderChips();runPick(id,true)}else{moveLink=true;setMode(m)}return}}
   if(/^race(-|$)/.test(h)){window.__race.open(h);raceOn=true;if(mode==='fuel')fuelShow();else setMode('fuel');return}
   const fid=h.replace(/^fuel-/,'');
   if((h==='fuel'||fid!==h&&FUEL_BY[fid])&&raceOn){raceOn=false;if(mode==='fuel')renderChips()}

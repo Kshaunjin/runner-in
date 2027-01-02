@@ -2,7 +2,7 @@
 // 有網路時一律先拿最新的，所以改內容不用改這個檔案；新增 js、css、圖片時，要加進 FILES。
 const CACHE='runner-tip-1',LIB='https://cdn.jsdelivr.net/npm/three@0.147.0/';
 const FILES=['./','css/style.css','manifest.webmanifest','img/icon.svg','img/icon-180.png','img/icon-192.png','img/icon-512.png',
-  ...['muscles','exercises','recovery','massage','injuries','machines','runner','runs','fuel','ui','course','fuelline','race','main','holo','body','body-data','figure','figure-data','scene','demo'].map(n=>`js/${n}.js`)];
+  ...['muscles','exercises','recovery','massage','injuries','machines','runner','runs','fuel','flow','ui','course','fuelline','race','main','holo','body','body-data','figure','figure-data','scene','demo'].map(n=>`js/${n}.js`)];
 const LIBS=[LIB+'build/three.min.js',LIB+'examples/js/controls/OrbitControls.js'];
 const OWN=new Set(FILES.map(f=>new URL(f,registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...OWN].map(u=>new Request(u,{cache:'no-cache'})).concat(LIBS))).then(()=>skipWaiting())));

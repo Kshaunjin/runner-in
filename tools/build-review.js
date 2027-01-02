@@ -2,8 +2,8 @@
 // 執行：npm install docx（只需要一次），再 node tools/build-review.js
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 const D=require('docx'),{Paragraph:P,TextRun:T,Table,TableRow,TableCell,WidthType,ShadingType}=D;
-const src=['muscles','exercises','recovery','machines','massage','runner','runs','fuel','race','injuries'].map(f=>fs.readFileSync(path.join(root,'js',f+'.js'),'utf8')).join('\n');
-const {M,EX,RUN,RUNS,RUNS_GROUP,RUNS_RULES,FUEL,FUEL_PH,FUEL_EV,FUEL_TIME,FUEL_SAFE,FUEL_RULES,planRace,INJ,INJ_REGION,INJ_RED,INJ_LIGHT}=new Function(src+';return {M,EX,RUN,RUNS,RUNS_GROUP,RUNS_RULES,FUEL,FUEL_PH,FUEL_EV,FUEL_TIME,FUEL_SAFE,FUEL_RULES,planRace,INJ,INJ_REGION,INJ_RED,INJ_LIGHT}')();
+const src=['muscles','exercises','recovery','machines','massage','runner','flow','runs','fuel','race','injuries'].map(f=>fs.readFileSync(path.join(root,'js',f+'.js'),'utf8')).join('\n');
+const {flowMin,flowSteps,M,EX,RUN,RUNS,RUNS_GROUP,RUNS_RULES,FUEL,FUEL_PH,FUEL_EV,FUEL_TIME,FUEL_SAFE,FUEL_RULES,planRace,INJ,INJ_REGION,INJ_RED,INJ_LIGHT}=new Function(src+';return {flowMin,flowSteps,M,EX,RUN,RUNS,RUNS_GROUP,RUNS_RULES,FUEL,FUEL_PH,FUEL_EV,FUEL_TIME,FUEL_SAFE,FUEL_RULES,planRace,INJ,INJ_REGION,INJ_RED,INJ_LIGHT}')();
 const SITE='https://kshaunjin.github.io/runner-tip/',FONT={ascii:'Arial',hAnsi:'Arial',cs:'Arial',eastAsia:'Microsoft JhengHei'},W=9866;
 const BY=Object.fromEntries(INJ.map(x=>[x.id,x])),RN=Object.fromEntries(RUNS.map(x=>[x.id,x]));
 const strip=s=>String(s).replace(/<[^>]+>/g,'');
@@ -85,6 +85,8 @@ await build('running-review.docx','Runner Tip 跑步與訓練內容審稿','跑�
  ['單次距離的上限合適嗎？','不超過近 30 天最長一次的 110%。傷痛頁另外寫「每週增加不超過約 10%」，兩者是否要統一？'],
  ['用力程度、說話測試與最大心率對得起來嗎？','每種跑法都有用力程度，部分有最大心率百分比。'],
  ['漸速跑、馬拉松配速跑、加速跑的效益寫對了嗎？','這三種找到的資料最少。'],
+ ['「跟著做」的秒數合適嗎？',`每次秒數：${RUN.filter(c=>c.id!=='str').map(c=>`${c.name}（約 ${flowMin(c.items)} 分鐘）：`+c.items.map(i=>`${i[0]} ${i[4].s} 秒${i[4].side?'／邊':''}${i[4].set?` × ${i[4].set}`:''}`).join('、')).join('。')}。`],
+ ['5 分鐘短版暖身合適嗎？',`慢跑 2 分鐘，加上${RUN[0].short.ids.slice(1).map(i=>RUN[0].items.find(t=>t[2]===i)[0]).join('、')}；只建議用在輕鬆跑前。`],
  ['重訓的組數、次數和安排合適嗎？',RUN.find(c=>c.id==='str').intro]],
  [['項目','類別','結論'],[...RUNS.map(x=>[[new P({children:[jump(x.zh,'r-'+x.id)]})],RUNS_GROUP.find(g=>g[0]===x.group)[1],'☐ 可用　☐ 要改']),...RUN.map(c=>[[new P({children:[jump(c.name,'m-'+c.id)]})],`${c.items.length} 個動作`,'☐ 可用　☐ 要改'])],[4200,2666,3000]],runBody);
 await build('fueling-review.docx','Runner Tip 補給內容審稿','營養師、運動營養專業人員',`這份文件收錄網站上的 ${FUEL.length} 類補給品，以及比賽補給計畫的計算規則。內容由 AI 協助整理公開資料，還沒有經過專業審稿。`,[

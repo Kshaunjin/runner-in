@@ -35,7 +35,13 @@
     <div class="runstage" id="runstage">
       <div class="runhost" id="runHost"></div>
       <div class="rview"><button data-c="front">正面</button><button data-c="side">側面</button><button data-c="3q">斜角</button></div>
-      <div class="rbar"><div class="rinfo"><b id="rN"></b><span id="rD"></span></div><div class="rctl" hidden><button id="rP">暫停</button><button id="rS" aria-pressed="false">慢速</button></div></div>
+      <div class="rbar"><div class="rinfo"><b id="rN"></b><span id="rD"></span></div></div>
+      <div class="rctl"><button id="rP">暫停</button><button id="rS" aria-pressed="false">慢速</button></div>
+      <div class="flow" id="flow" hidden>
+        <div class="fltop"><div><span id="flStep" aria-live="polite"></span><b id="flName"></b></div><b id="flTime" role="timer"></b></div>
+        <div class="flbar"><i id="flBar"></i></div>
+        <div class="flbot"><p id="flNext"></p><div><button id="flPrev">上一個</button><button id="flPlay">暫停</button><button id="flNxt">下一個</button><button id="flSnd" aria-pressed="true">聲音：開</button><button id="flEnd">結束</button></div></div>
+      </div>
     </div>
     <div class="course" id="course" hidden>
       <div class="ctop"><div><span id="cSet"></span><b id="cNow"></b></div><div><b id="cEff"></b><span id="cTalk"></span></div></div>
@@ -98,6 +104,7 @@
 <script src="js/runner.js"></script>
 <script src="js/runs.js"></script>
 <script src="js/fuel.js"></script>
+<script src="js/flow.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/course.js"></script>
 <script src="js/fuelline.js"></script>

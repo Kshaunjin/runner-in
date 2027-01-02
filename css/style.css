@@ -159,7 +159,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 /* 3D 痛點的文字標籤 */
 .app.inj .tag b{text-shadow:0 0 12px rgba(255,45,70,.9)}.app.inj .tag{transform:translate(22px,-50%)}.app.inj .tag::before{display:none}
 .chips:empty{display:none}
-/* 版面：模式切換在右上，視角按鈕在右下；暫停／慢速先隱藏（index.html 的 rctl 拿掉 hidden 就會回來） */
+/* 版面：模式切換在右上，視角按鈕在右下，暫停／慢速在它上面 */
 .mode{position:absolute;right:14px;top:14px;z-index:3;margin:0}
 .rview{top:auto;bottom:14px}
 .rctl[hidden]{display:none}
@@ -282,3 +282,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
   .mode{top:8px;padding:3px;gap:2px;border-radius:16px}.mode button{flex-direction:column;gap:3px;height:42px;min-width:42px;padding:0 6px;border-radius:13px;font-size:12px}
 }
 @media(max-width:360px){.mode{right:6px;gap:0}.mode button{min-width:38px;padding:0 4px}}
+/* 暫停、慢速與跟著做 */
+.rctl{position:absolute;right:14px;bottom:60px;z-index:2}
+.flow{position:absolute;inset:0;z-index:2;pointer-events:none;color:#fff}.flow[hidden]{display:none}.flow button{pointer-events:auto}
+.fltop{position:absolute;left:24px;right:24px;top:92px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.fltop span{display:block;font-size:15px;color:#9fdcff}#flName{display:block;font-size:clamp(20px,2.6vw,32px);line-height:1.25}
+#flTime{font-size:clamp(44px,6vw,76px);line-height:1;font-variant-numeric:tabular-nums;color:#8dff5a}.flow[data-k=work]:not(.done) #flTime{color:#ffb08f}
+.flbar{position:absolute;left:24px;right:24px;bottom:104px;height:6px;border-radius:3px;background:rgba(79,210,255,.2);overflow:hidden}.flbar i{display:block;height:100%;width:0;background:#ff6a3d}
+.flbot{position:absolute;left:24px;right:24px;bottom:14px}.flbot p{margin:0 0 8px;font-size:15px;color:#bfe9ff}.flbot div{display:flex;gap:6px;flex-wrap:wrap}
+.flbot button{font-family:inherit;font-size:15px;color:#dff4ff;background:rgba(6,18,42,.75);border:1px solid rgba(79,210,255,.45);border-radius:999px;height:42px;padding:0 16px;cursor:pointer}.flbot button[hidden]{display:none}
+.flbot #flPlay{background:#d9481c;border-color:#d9481c;color:#fff;font-weight:700}.flbot button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.app.flowing .runhost{bottom:112px}.app.flowing .rview,.app.flowing .rctl,.app.flowing .rbar{display:none}
+.flgo{width:100%;min-height:46px;margin:0 0 10px;font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:#d9481c;border:0;border-radius:12px;cursor:pointer}.flgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.flseg{margin:0 0 8px}.flseg+.msn{font-size:13px;color:var(--mut);margin:0 0 8px}.runlist .exinj [role=status]{font-size:13px;color:var(--mut)}
+@media(max-width:600px){
+  .app.flowing .runhost{bottom:88px}.rctl{bottom:54px}.runlist .exi{scroll-margin-top:52vh;scroll-margin-bottom:12px}
+  .fltop{left:14px;right:14px;top:62px}.fltop span{font-size:13px}.flbar{left:14px;right:14px;bottom:82px;height:5px}
+  .flbot{left:14px;right:14px;bottom:10px}.flbot p{font-size:13px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flbot div{flex-wrap:nowrap;gap:4px}.flbot button{height:38px;padding:0 10px;font-size:13px;white-space:nowrap}
+}
+@media(max-width:360px){.flbot button{padding:0 7px;font-size:12px}}

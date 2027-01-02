@@ -212,6 +212,7 @@ window.__demoOpen=()=>dOpen||inStage||mode==='run'||mode==='fuel';  // 主畫面
 const rHost=document.getElementById('runHost'),rN=document.getElementById('rN'),rD=document.getElementById('rD'),rP=document.getElementById('rP'),rS=document.getElementById('rS');
 window.__runMode=on=>{inStage=on;if(!D){if(!on)return;D=buildDemo()}
   if(on){D.mount(rHost);D.start()}else D.mount(dstage)};
+window.__runPlay=v=>{if(D){D.setPlay(v);rP.textContent=v?'暫停':'播放'}};
 window.__runShow=(mid,id,name,dose)=>{if(!EX[id])return;if(!D)D=buildDemo();
   rN.textContent=name;rD.textContent=dose;D.setPlay(true);D.setSpeed(1);rP.textContent='暫停';rS.setAttribute('aria-pressed','false');
   D.load(mid,id);D.start()};

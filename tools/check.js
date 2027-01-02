@@ -26,6 +26,8 @@ for(const x of INJ){
   if(!VIEW[x.view])err(x.id,`鏡頭方向不存在：${x.view}`);
   if(!x.rev||!('by' in x.rev)||!('date' in x.rev))err(x.id,'rev 需有 by 與 date');
 }
+for(const c of RUN){const x='RUN/'+c.id;if(c.id!=='str')for(const i of c.items){const f=i[4];if(!f||!(f.s>=10&&f.s<=600)||(f.set&&!(f.set>=1&&f.set<=5)))err(x,`${i[2]} 缺少跟著做的秒數`);else if(/每側|每邊/.test(i[1])&&!f.side)err(x,`${i[2]} 是左右各做一次，要寫 side:1`)}
+  if(c.short)for(const i of [...c.short.ids,...Object.keys(c.short.dose)])if(!c.items.some(t=>t[2]===i))err(x,`短版的動作不存在：${i}`)}
 for(const c of RUN)for(const i of c.inj||[])if(!ids.has(i))err('RUN/'+c.id,`傷痛不存在：${i}`);
 for(const c of RUN)for(const i of c.items){if(!EX[i[2]])err('RUN/'+c.id,`示範不存在：${i[2]}`);if(!mus.has(i[3]))err('RUN/'+c.id,`肌群不存在：${i[3]}`)}
 const seenRun=new Set();

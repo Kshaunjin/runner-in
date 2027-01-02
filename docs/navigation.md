@@ -37,6 +37,7 @@
 | --- | --- |
 | `#run-跑法id`，例如 `#run-tempo` | 該跑法的說明 |
 | `#fuel`、`#fuel-類別id`，例如 `#fuel-gel` | 補給、該類補給品的說明 |
+| `#move-動作id`，例如 `#move-aSkip` | 該動作（含重訓） |
 | `#race`、`#race-…` | 比賽補給計畫 |
 | `#傷痛id`，例如 `#itbs` | 該傷痛的說明 |
 | `#injuries` | 傷痛清單 |
