@@ -62,6 +62,10 @@ for(const[id,,d]of RACE_DIST)for(let m=d/1000*3;m<=Math.min(720,d/1000*12);m+=5)
   if(r.packs!==r.at.length+1)err(w,'包數不正確')}
 // 跑法與傷痛連到補給的 id 與時段
 for(const x of[...RUNS,...INJ])if(x.fuel){for(const f of x.fuel){const[i,k]=f.split(':'),y=FUEL.find(z=>z.id===i);if(f!=='time'&&f!=='race'&&!(y&&y.at[k]))err(x.id,`補給連結不存在：${f}`)}if(x.region&&!x.fuelNote)err(x.id,'有 fuel 時要寫 fuelNote')}
+// 離線清單 sw.js 要和網頁用到的檔案一致
+{const r=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),sw=r('sw.js'),L=new Function('registration','self','caches','skipWaiting','clients',sw+';return {FILES,LIBS}')({scope:'https://x/'},{addEventListener(){}}).FILES;
+ const need=fs.readdirSync(dir).map(f=>'js/'+f);for(const f of need)if(!L.includes(f))err('sw.js',`FILES 少了 ${f}`);
+ for(const f of L)if(f!=='./'&&!fs.existsSync(path.join(__dirname,'..',f)))err('sw.js',`檔案不存在：${f}`)}
 const used=new Set([...RUN.flatMap(c=>c.items.map(i=>i[2])),...INJ.flatMap(x=>[...(x.rec||[]),...(x.ms||[]),...(x.tr||[])])]);
 const idle=Object.keys(EX).filter(k=>!used.has(k));if(idle.length)console.log('沒有用到的示範：'+idle.join('、'));
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} 個錯誤`);process.exit(1)}

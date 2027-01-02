@@ -1,0 +1,16 @@
+{
+  "name": "Runner Tip",
+  "short_name": "Runner Tip",
+  "description": "跑前跑後怎麼練，痛了怎麼辦",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07122e",
+  "theme_color": "#07122e",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

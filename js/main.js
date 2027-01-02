@@ -11,3 +11,8 @@ window.__need3d=()=>{if(state)return;state=1;hint.hidden=false;
 addEventListener('hashchange',fromHash);fromHash();
 // 字型最後才載入，不擋住畫面
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&display=swap';document.head.append(l)}
+// 離線使用：只在公開網站（和本機測試）啟用；畫面載入後才在背景存檔，開啟省流量模式時不存
+if('serviceWorker'in navigator&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
+  document.getElementById('a2hs').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+  const go=()=>setTimeout(()=>{if(!(navigator.connection&&navigator.connection.saveData))navigator.serviceWorker.register('sw.js').catch(()=>{})},3000);
+  if(document.readyState==='complete')go();else addEventListener('load',go)}
