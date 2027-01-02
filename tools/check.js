@@ -2,8 +2,8 @@
 // 檢查必填欄位、肌群 id、示範 id、容易混淆的傷痛 id、跑法資料；有錯誤時以非 0 結束。
 const fs=require('fs'),path=require('path');
 const dir=path.join(__dirname,'..','js');
-let src='';for(const f of['muscles','exercises','recovery','machines','massage','runner','runs','fuel','injuries'])src+=fs.readFileSync(path.join(dir,f+'.js'),'utf8')+'\n';
-const {M,EX,RUN,RUNS,RUNS_GROUP,FUEL,FUEL_PH,FUEL_EV,INJ,INJ_REGION,VIEW}=new Function(src+';return {M,EX,RUN,RUNS,RUNS_GROUP,FUEL,FUEL_PH,FUEL_EV,INJ,INJ_REGION,VIEW}')();
+let src='';for(const f of['muscles','exercises','recovery','machines','massage','runner','runs','fuel','race','injuries'])src+=fs.readFileSync(path.join(dir,f+'.js'),'utf8')+'\n';
+const {M,EX,RUN,RUNS,RUNS_GROUP,FUEL,FUEL_PH,FUEL_EV,RACE_DIST,RACE_CARB,planRace,INJ,INJ_REGION,VIEW}=new Function(src+';return {M,EX,RUN,RUNS,RUNS_GROUP,FUEL,FUEL_PH,FUEL_EV,RACE_DIST,RACE_CARB,planRace,INJ,INJ_REGION,VIEW}')();
 const mus=new Set(M.map(m=>m.id)),regions=new Set(INJ_REGION.map(r=>r[0])),ids=new Set(INJ.map(x=>x.id));
 const errs=[],err=(id,msg)=>errs.push(`${id}: ${msg}`);
 const need=['id','zh','en','region','tier','muscles','sum','sym','red','run','diff','src','rev'],needFull=['cause','test','rec','ms','tr','back','prevent'];
@@ -52,8 +52,16 @@ for(const x of FUEL){const id='FUEL/'+x.id;
     if(!ok)err(id,`${k} 的 bar 格式不正確`)}
   for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');
 }
+// 比賽補給計畫：各種輸入都不能超過目標，時間要在比賽中、依序遞增
+for(const[id,,d]of RACE_DIST)for(let m=d/1000*3;m<=Math.min(720,d/1000*12);m+=5)for(const[g]of RACE_CARB)for(let c=15;c<=50;c++){m=Math.round(m);const r=planRace({d,m,g,c}),w=`RACE ${id} ${m} 分 ${g} g ${c} g`;
+  if(r.err){err(w,r.err);continue}
+  if(m<=60){if(!r.none||r.at.length)err(w,'1 小時以內不應補碳水');continue}
+  const rate=c*60/r.gap;if(!r.gap||rate>r.g+.01||rate+r.drink>r.g+.6||r.g>g||(m<150&&r.g>60))err(w,'超過每小時目標');
+  if(r.drink>20)err(w,'運動飲料的量太多');
+  if(r.at.some((a,i)=>a.t>m-20||a.km>=d/1000||(i&&a.t<=r.at[i-1].t)))err(w,'時間或公里不正確');
+  if(r.packs!==r.at.length+1)err(w,'包數不正確')}
 // 跑法與傷痛連到補給的 id 與時段
-for(const x of[...RUNS,...INJ])if(x.fuel){for(const f of x.fuel){const[i,k]=f.split(':'),y=FUEL.find(z=>z.id===i);if(f!=='time'&&!(y&&y.at[k]))err(x.id,`補給連結不存在：${f}`)}if(x.region&&!x.fuelNote)err(x.id,'有 fuel 時要寫 fuelNote')}
+for(const x of[...RUNS,...INJ])if(x.fuel){for(const f of x.fuel){const[i,k]=f.split(':'),y=FUEL.find(z=>z.id===i);if(f!=='time'&&f!=='race'&&!(y&&y.at[k]))err(x.id,`補給連結不存在：${f}`)}if(x.region&&!x.fuelNote)err(x.id,'有 fuel 時要寫 fuelNote')}
 const used=new Set([...RUN.flatMap(c=>c.items.map(i=>i[2])),...INJ.flatMap(x=>[...(x.rec||[]),...(x.ms||[]),...(x.tr||[])])]);
 const idle=Object.keys(EX).filter(k=>!used.has(k));if(idle.length)console.log('沒有用到的示範：'+idle.join('、'));
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} 個錯誤`);process.exit(1)}

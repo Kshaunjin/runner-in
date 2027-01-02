@@ -3,7 +3,7 @@
 // ben：訓練效益。fit：適合誰。
 // plan.easy 入門、plan.adv 進階；wu 為 true 時，頁面會提醒課表前後加輕鬆跑。
 // shape：進階課表的強度圖，[分鐘, 用力程度, 段落名稱, 時間寫法（可省略）] 依序排列。inj：injuries.js 的傷痛 id。
-// fuel：連到補給（可省略），'time' 是「跑多久，補多少」，其餘寫 '類別id:時段'，例如 'gel:mid'。
+// fuel：連到補給（可省略），'time' 是「跑多久，補多少」，'race' 是比賽補給計畫，其餘寫 '類別id:時段'，例如 'gel:mid'。
 // 課表與傷痛對應都是初稿；審稿後填 rev，頁面上的「內容審稿中」就會消失。
 const RUNS_GROUP=[['easy','輕鬆'],['mid','中等'],['hard','高強度']];
 const rep=(n,...seg)=>Array.from({length:n},()=>seg).flat();
@@ -56,7 +56,7 @@ const RUNS=[
  ben:['熟悉比賽配速的感覺','練習比賽時的補給'],fit:'準備全馬的人',
  how:['用實際做得到的目標配速','從頭到尾穩定跑'],
  plan:{easy:'沒有要跑全馬就不需要排',adv:'輕鬆跑 30 分鐘後，馬拉松配速 40–60 分鐘'},shape:[[30,3,'輕鬆跑'],[50,5.5,'馬拉松配速']],
- wrong:['目標訂太高，跑成節奏跑'],inj:['mtss','achilles-tendinopathy'],fuel:['time','meal:pre','gel:mid'],src:[RSRC.jd],rev:REV0},
+ wrong:['目標訂太高，跑成節奏跑'],inj:['mtss','achilles-tendinopathy'],fuel:['race','time','meal:pre','gel:mid'],src:[RSRC.jd],rev:REV0},
 {id:'tempo',group:'mid',zh:'節奏跑',en:'Tempo run',
  sum:'有點喘但穩得住，一口氣跑完',rpe:[6,7],talk:T_SHORT,hr:[88,92],
  ben:['提高能長時間維持的速度','延長撐住較快速度的時間'],fit:'準備 10 公里到全馬的人',

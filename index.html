@@ -45,6 +45,10 @@
       <svg id="fSvg" role="img" aria-label="補給時間軸"></svg>
       <p class="fkey"><i class="v-strong"></i>證據充足<i class="v-limited"></i>證據有限或慣例<span>點一列看說明</span></p>
     </div>
+    <div class="course fuelbox racebox" id="racebox" hidden>
+      <div class="ctop"><div><span>比賽補給計畫</span><b id="rcName"></b><span id="rcPace"></span></div><div><b id="rcPack"></b><span id="rcGap"></span></div></div>
+      <svg id="rSvg" role="img" aria-label="賽道上的補給點"></svg>
+    </div>
     <div class="tools">
       <button data-v="front">正面</button><button data-v="back">背面</button><button data-v="side">側面</button><button id="reset">重設</button>
     </div>
@@ -91,6 +95,7 @@
 <script src="js/ui.js"></script>
 <script src="js/course.js"></script>
 <script src="js/fuelline.js"></script>
+<script src="js/race.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

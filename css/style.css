@@ -55,7 +55,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{font:500 14px/1 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 12px;height:34px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#111}
-#q{width:100%;font:16px inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;margin-bottom:6px}
+#q{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;margin-bottom:6px}
 .runintro{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:2px 0 10px}
 .runintro p{margin:0;font-size:15px}
 .runintro .runflow{margin-top:6px;font-size:13px;color:var(--mut)}
@@ -258,3 +258,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .exinj{margin:6px 0 0;font-size:14px}.exinj>b{display:block;margin-bottom:2px}.runlist .exinj{padding:0 14px 10px}
 .backlist .backrun{display:block;margin-top:2px}
 .runlist .exmore{margin:0;padding:0 14px 10px}.runlist .exmore .exinj{padding:4px 0 0}
+/* 比賽補給計畫 */
+.racecard{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;font:inherit;color:inherit;background:color-mix(in srgb,var(--hot) 12%,var(--bg));border:1px solid var(--hot);border-radius:12px;padding:10px 14px;margin:2px 0 12px;cursor:pointer}
+.racecard b{font-size:16px}.racecard span{grid-column:1;font-size:13px;color:var(--mut)}.racecard i{grid-column:2;grid-row:1/3;align-self:center;color:var(--hot);font-style:normal}.racecard:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.raceback{font-size:14px;margin:0 0 6px}.raceform>div{margin:10px 0}.raceform .rl{display:block;font-size:14px;font-weight:700;margin-bottom:4px}.raceform .chips{margin:0}.raceform label{margin-right:14px;white-space:nowrap}.raceform .ownd{display:block;margin-top:8px}
+.raceform input[type=number]{width:76px;height:40px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px}.raceform input:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+.raceform input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var(--hot)}
+.racesum{margin:14px 0 8px;font-size:16px}.racesum b{color:var(--hot);font-size:20px}
+.racetab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.racetab th{text-align:left;font-size:13px;color:var(--mut)}.racetab th,.racetab td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}.racetab td b{display:inline-block;margin-right:8px}.racetab td span{color:var(--mut);font-size:13px}.racetab .mid td:first-child{font-weight:700}
+.racebag{margin:10px 0}.racebag b{margin-right:8px;color:var(--hot)}#raceOut ul{padding-left:20px;margin:8px 0;font-size:14px}#raceOut li{margin:4px 0}
+.racebtns{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}#raceMsg{font-size:14px;color:var(--hot)}#raceTa{width:100%;height:160px;font-family:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}#raceTa[hidden]{display:none}
+#rcName{display:block;font-size:clamp(20px,2.6vw,32px);line-height:1.25;color:#fff}#rcPack{display:block;font-size:17px;color:#ffb08f}
+.racebox svg{max-height:620px}.racebox path{fill:none;stroke-linecap:round}.racebox .rp1{stroke:#4fd2ff;stroke-opacity:.16;stroke-width:16}.racebox .rp2{stroke:#4fd2ff;stroke-width:2;stroke-dasharray:6 7}.racebox .rg{fill:#ff6a3d}.racebox .re{fill:#fff}.racebox .rt{font-size:14px;font-weight:700}.racebox .ax{font-size:12px}
+@media(max-width:600px){.racebox .rt{font-size:12px}#rcPack{font-size:15px}}

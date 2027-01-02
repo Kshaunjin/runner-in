@@ -4,7 +4,7 @@ const CATS={move:['warm','drill','cool'],str:['str']};  // 動作、重訓各有
 const lastCat={move:'warm',str:'str'},lastEx={};        // 記住每個模式選的類別、每個類別播放的動作
 let runCat='warm',runSel=null;                         // 目前的類別、播放中的動作
 let runsSel='easy',runsOpen=false,runsGrp=null,runsTab='ben';            // 跑步：左邊顯示的跑法、說明是否展開、類別篩選、說明分頁
-let fuelSel='gel',fuelPh='mid',fuelOpen=false,fuelGrp=null;              // 補給：選到的類別與時段、說明是否展開、時段篩選
+let fuelSel='gel',fuelPh='mid',fuelOpen=false,fuelGrp=null,raceOn=false;              // 補給：選到的類別與時段、說明是否展開、時段篩選
 let injSel=null,injReg=null,injMus=null,itab='run';    // 傷痛：展開的傷痛、部位篩選、從 3D 點選的肌群、詳情分頁
 const listEl=document.getElementById('list'),chipsEl=document.getElementById('chips'),h2El=document.getElementById('chipsTitle'),qEl=document.getElementById('q');
 const appEl=document.getElementById('app'),modeEl=document.querySelector('.mode');
@@ -52,7 +52,7 @@ function setMode(m){
   const cats=!!CATS[m],play=cats;  // play：左邊大畫面播示範的模式
   modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
   appEl.classList.toggle('demo',play);appEl.classList.toggle('runs',m==='run'||m==='fuel');appEl.classList.toggle('fuel',m==='fuel');appEl.classList.toggle('inj',m==='inj');
-  window.__course.active(m==='run');window.__fuel.active(m==='fuel');
+  window.__course.active(m==='run');window.__fuel.active(m==='fuel'&&!raceOn);window.__race.active(m==='fuel'&&raceOn);
   if(m!=='run'&&m!=='fuel')window.__need3d();
   if(window.__runMode)window.__runMode(play);
   if(cats)runCat=lastCat[m];
@@ -68,6 +68,7 @@ listEl.addEventListener('click',e=>{
   if(tb){const d=tb.closest('.det');const k=tb.dataset.t;if(mode==='run'){runsTab=k;savePos('#run-'+runsSel)}else itab=k;d.querySelectorAll('.dtab').forEach(b=>b.setAttribute('aria-selected',String(b===tb)));d.querySelectorAll('.dpane').forEach(p=>p.hidden=p.dataset.p!==k);return}
   const go=e.target.closest('[data-go]');
   if(go){const c=go.dataset.go;if(c==='inj'){injSel=null;resetSearch();setMode('inj')}else{lastCat.move=c;setMode('move')}return}
+  if(e.target.closest('[data-race]')){goFuel('race');return}
   const fr=e.target.closest('[data-fuel]');if(fr&&mode!=='fuel'){goFuel(fr.dataset.fuel,fr.dataset.ph);return}if(fr){openFuel(fr.dataset.fuel,fr.dataset.ph);return}
   const rr=e.target.closest('[data-run]');if(rr&&mode!=='run'){runsSel=rr.dataset.run;runsOpen=true;runsGrp=null;runsTab='how';setMode('run');runsScroll();return}if(rr){openRun(rr.dataset.run);return}
   if(e.target.closest('[data-clear]')){injMus=null;renderInj();return}
@@ -94,7 +95,9 @@ function clearInj(){resetSearch();injSel=null;setHash('#injuries');renderChips()
 // 依網址開啟：#fuel 打開補給，#fuel-類別id 打開該類（例如 #fuel-gel），#run-跑法id 打開該跑法（例如 #run-tempo），#傷痛id 直接打開該傷痛（例如 #itbs），#injuries 打開傷痛清單，其餘是動作
 function fromHash(){const h=location.hash.slice(1);
   if(h==='injuries'){setMode('inj');return}
+  if(/^race(-|$)/.test(h)){window.__race.open(h);raceOn=true;if(mode==='fuel')fuelShow();else setMode('fuel');return}
   const fid=h.replace(/^fuel-/,'');
+  if((h==='fuel'||fid!==h&&FUEL_BY[fid])&&raceOn){raceOn=false;if(mode==='fuel')renderChips()}
   if(h==='fuel'){if(mode==='fuel'){fuelOpen=false;fuelShow()}else setMode('fuel');return}
   if(fid!==h&&FUEL_BY[fid]){if(mode==='fuel'&&fuelSel===fid&&fuelOpen)return;fuelSel=fid;fuelPh=FUEL_BY[fid].at.mid?'mid':Object.keys(FUEL_BY[fid].at)[0];fuelOpen=true;fuelGrp=null;if(mode==='fuel'){renderChips();fuelShow(true)}else{setMode('fuel');fuelScroll()}return}
   const rid=h.replace(/^run-/,'');
@@ -143,14 +146,15 @@ function renderFuel(){
   const top=`<ul class="fuelsafe">${FUEL_SAFE.map(t=>`<li>${t}</li>`).join('')}</ul><div class="grp" id="fuelTime">跑多久，補多少</div><dl class="plan fueltime">${FUEL_TIME.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
   const end=`<details class="rules runrules"><summary>補給原則</summary><ul>${FUEL_RULES.map(([t,s])=>`<li>${esc(t)}${s?`（<a href="${esc(s[1])}" target="_blank" rel="noopener">來源</a>）`:''}</li>`).join('')}</ul></details>
   <p class="injnote">一般資訊，不能取代醫師或營養師的建議。${FUEL.some(x=>!x.rev.by)?'<span class="badge">內容審稿中</span>':''}</p>`;
-  listEl.innerHTML=top+FUEL_PH.filter(g=>!fuelGrp||g[0]===fuelGrp).map(([k,n])=>`<div class="grp">${n}</div>`+FUEL.filter(x=>x.at[k]).map(x=>{const on=x.id===fuelSel&&k===fuelPh,open=on&&fuelOpen;
+  const race='<button class="racecard" data-race><b>比賽補給計畫</b><span>輸入完賽時間，排出第幾分鐘、第幾公里吃什麼</span><i aria-hidden="true">▸</i></button>';
+  listEl.innerHTML=race+top+FUEL_PH.filter(g=>!fuelGrp||g[0]===fuelGrp).map(([k,n])=>`<div class="grp">${n}</div>`+FUEL.filter(x=>x.at[k]).map(x=>{const on=x.id===fuelSel&&k===fuelPh,open=on&&fuelOpen;
     return `<button class="row runrow fuelrow${on?' on':''}" data-fuel="${x.id}" data-ph="${k}" aria-expanded="${open}"><span class="dot v-${x.ev}" aria-hidden="true"></span><span><span class="n">${esc(x.zh)}</span><span class="e">${esc(x.at[k].eff)}</span></span><span class="ar"><span class="rp">${FUEL_EV[x.ev][0]}</span><i>▸</i></span></button>`+(open?fuelDetail(x,k):'')}).join('')).join('')+end}
 const fuelScroll=()=>rowScroll(`.row[data-fuel="${fuelSel}"][data-ph="${fuelPh}"]`);
-function fuelShow(scroll){setHash(fuelOpen?'#fuel-'+fuelSel:'#fuel');renderFuel();window.__fuel.show(fuelSel,fuelPh,fuelGrp);if(scroll)fuelScroll()}
+function fuelShow(scroll){window.__fuel.active(!raceOn);window.__race.active(raceOn);if(raceOn){window.__race.show();return}setHash(fuelOpen?'#fuel-'+fuelSel:'#fuel');renderFuel();window.__fuel.show(fuelSel,fuelPh,fuelGrp);if(scroll)fuelScroll()}
 function openFuel(id,k){fuelOpen=fuelSel===id&&fuelPh===k?!fuelOpen:true;fuelSel=id;fuelPh=k;if(fuelGrp&&fuelGrp!==k){fuelGrp=null;renderChips()}fuelShow(fuelOpen)}
 // 其他分頁連到補給的按鈕：'time' 是「跑多久，補多少」，其餘是 '類別id:時段'
-const fuelLinks=a=>`<span class="injs">${a.map(f=>{const[id,k]=f.split(':');return `<button class="injlink" data-fuel="${id}"${k?` data-ph="${k}"`:''}>${k?esc(FUEL_BY[id].zh):'跑多久，補多少'}</button>`}).join('')}</span>`;
-function goFuel(id,k){fuelGrp=null;fuelOpen=id!=='time';if(fuelOpen){fuelSel=id;fuelPh=k}setMode('fuel');if(fuelOpen)fuelScroll();else rowScroll('#fuelTime',18)}
+const fuelLinks=a=>`<span class="injs">${a.map(f=>{const[id,k]=f.split(':');return `<button class="injlink" data-fuel="${id}"${k?` data-ph="${k}"`:''}>${k?esc(FUEL_BY[id].zh):id==='race'?'比賽補給計畫':'跑多久，補多少'}</button>`}).join('')}</span>`;
+function goFuel(id,k){raceOn=id==='race';if(raceOn){if(mode==='fuel')fuelShow();else setMode('fuel');toTop();return}fuelGrp=null;fuelOpen=id!=='time';if(fuelOpen){fuelSel=id;fuelPh=k}setMode('fuel');if(fuelOpen)fuelScroll();else rowScroll('#fuelTime',18)}
 // 點左邊時間軸的一列
 function pickFuel(id,k){fuelOpen=false;fuelSel=null;openFuel(id,k)}
 
