@@ -271,3 +271,4 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 #rcName{display:block;font-size:clamp(20px,2.6vw,32px);line-height:1.25;color:#fff}#rcPack{display:block;font-size:17px;color:#ffb08f}
 .racebox svg{max-height:620px}.racebox path{fill:none;stroke-linecap:round}.racebox .rp1{stroke:#4fd2ff;stroke-opacity:.16;stroke-width:16}.racebox .rp2{stroke:#4fd2ff;stroke-width:2;stroke-dasharray:6 7}.racebox .rg{fill:#ff6a3d}.racebox .re{fill:#fff}.racebox .rt{font-size:14px;font-weight:700}.racebox .ax{font-size:12px}
 @media(max-width:600px){.racebox .rt{font-size:12px}#rcPack{font-size:15px}}
+.racebox .rs{fill:#8dff5a}.racebox .rg.rs{fill:#ff6a3d;stroke:#8dff5a;stroke-width:4}#rcSalt{color:#8dff5a}

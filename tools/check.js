@@ -53,12 +53,13 @@ for(const x of FUEL){const id='FUEL/'+x.id;
   for(const s of x.src||[])if(!/^https:\/\//.test(s[1]||''))err(id,'src 格式應為 [標題, https 網址]');
 }
 // 比賽補給計畫：各種輸入都不能超過目標，時間要在比賽中、依序遞增
-for(const[id,,d]of RACE_DIST)for(let m=d/1000*3;m<=Math.min(720,d/1000*12);m+=5)for(const[g]of RACE_CARB)for(let c=15;c<=50;c++){m=Math.round(m);const r=planRace({d,m,g,c}),w=`RACE ${id} ${m} 分 ${g} g ${c} g`;
+for(const[id,,d]of RACE_DIST)for(let m=d/1000*3;m<=Math.min(720,d/1000*12);m+=5)for(const[g]of RACE_CARB)for(let c=15;c<=50;c++){m=Math.round(m);const e=[0,30,45,60][c%4],r=planRace({d,m,g,c,e}),w=`RACE ${id} ${m} 分 ${g} g ${c} g`;
   if(r.err){err(w,r.err);continue}
   if(m<=60){if(!r.none||r.at.length)err(w,'1 小時以內不應補碳水');continue}
   const rate=c*60/r.gap;if(!r.gap||rate>r.g+.01||rate+r.drink>r.g+.6||r.g>g||(m<150&&r.g>60))err(w,'超過每小時目標');
   if(r.drink>20)err(w,'運動飲料的量太多');
   if(r.at.some((a,i)=>a.t>m-20||a.km>=d/1000||(i&&a.t<=r.at[i-1].t)))err(w,'時間或公里不正確');
+  if((!e&&r.salt.length)||r.salt.some((a,i)=>a.t>m-20||(i&&a.t-r.salt[i-1].t<e))||r.salt.length>m/(e||1))err(w,'電解質膠囊的時間不正確');
   if(r.packs!==r.at.length+1)err(w,'包數不正確')}
 // 跑法與傷痛連到補給的 id 與時段
 for(const x of[...RUNS,...INJ])if(x.fuel){for(const f of x.fuel){const[i,k]=f.split(':'),y=FUEL.find(z=>z.id===i);if(f!=='time'&&f!=='race'&&!(y&&y.at[k]))err(x.id,`補給連結不存在：${f}`)}if(x.region&&!x.fuelNote)err(x.id,'有 fuel 時要寫 fuelNote')}
