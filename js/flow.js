@@ -14,11 +14,13 @@ const K={ready:'準備',side:'換邊',set:'休息'};
 function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
 // 跟著做時不讓螢幕關掉（瀏覽器不支援就略過）
 async function wake(v){try{if(v){if(!lock&&navigator.wakeLock){const l=await navigator.wakeLock.request('screen');if(F.on&&playing){lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}else l.release()}}else if(lock){const l=lock;lock=null;l.release()}}catch(e){}}
-function paint(){if(done){el('flStep').textContent='完成';el('flName').textContent=`${cat.name}做完了`;el('flNext').textContent=cat.id==='warm'?'輕鬆跑可以直接出發；高強度課前，再做馬克操':cat.id==='drill'?'可以開始跑主課表了':'記得喝水，口渴就喝';el('flBar').style.width='100%'}
+// 內容有變才寫入：每 0.2 秒重寫按鈕文字，會讓某些瀏覽器的點擊失效
+const put=(id,t)=>{const e=el(id);if(e.textContent!==t)e.textContent=t},hide=(id,v)=>{const e=el(id);if(e.hidden!==v)e.hidden=v};
+function paint(){if(done){put('flStep','完成');put('flName',`${cat.name}做完了`);put('flNext',cat.id==='warm'?'輕鬆跑可以直接出發；高強度課前，再做馬克操':cat.id==='drill'?'可以開始跑主課表了':'記得喝水，口渴就喝');el('flBar').style.width='100%'}
   else{const x=steps[i],nx=items[x.n+1];
-    el('flStep').textContent=`${x.n+1}／${items.length}　${x.k==='work'?x.tag||'開始':K[x.k]}`;el('flName').textContent=x.t[0];
-    el('flNext').textContent=nx?'下一個：'+nx[0]:'最後一個';el('flBar').style.width=(1-rem/x.s)*100+'%';box.dataset.k=x.k}
-  box.classList.toggle('done',done);el('flPlay').textContent=done?'再做一次':playing?'暫停':'繼續';el('flPrev').hidden=done;el('flNxt').textContent=done&&cat.id==='warm'?'接著馬克操':'下一個';el('flNxt').hidden=done&&cat.id!=='warm';el('flSnd').hidden=done}
+    put('flStep',`${x.n+1}／${items.length}　${x.k==='work'?x.tag||'開始':K[x.k]}`);put('flName',x.t[0]);
+    put('flNext',nx?'下一個：'+nx[0]:'最後一個');el('flBar').style.width=(1-rem/x.s)*100+'%';box.dataset.k=x.k}
+  box.classList.toggle('done',done);put('flPlay',done?'再做一次':playing?'暫停':'繼續');hide('flPrev',done);put('flNxt',done&&cat.id==='warm'?'接著馬克操':'下一個');hide('flNxt',done&&cat.id!=='warm');hide('flSnd',done)}
 function enter(n,keep){const was=keep?null:steps[i],x=steps[i=n];rem=x.s;beeped=0;last=Date.now();
   if(!was||was.t!==x.t){F.busy=true;runPick(x.t[2]);F.busy=false;const r=listEl.querySelector('.exi.on');if(r)r.scrollIntoView({block:'nearest'})}
   if(window.__runPlay)window.__runPlay(playing);
@@ -39,7 +41,7 @@ const F=window.__flow={on:false,busy:false,
 const item=n=>steps.findIndex(x=>x.n===n);
 el('flPlay').addEventListener('click',()=>{if(done)F.start();else play(!playing)});
 el('flNxt').addEventListener('click',()=>{if(done){F.stop();runCat=lastCat.move='drill';renderChips();F.start();return}const n=steps[i].n+1;if(n<items.length)enter(item(n),true);else finish()});
-el('flPrev').addEventListener('click',()=>{const x=steps[i],n=x.k==='ready'&&x.n?x.n-1:x.n;enter(item(n),true)});
+el('flPrev').addEventListener('click',()=>{enter(item(Math.max(0,steps[i].n-1)),true)});
 el('flSnd').addEventListener('click',()=>{sound=!sound;el('flSnd').textContent=sound?'聲音：開':'聲音：關';el('flSnd').setAttribute('aria-pressed',String(sound))});
 el('flEnd').addEventListener('click',()=>{F.stop();renderRun()});
 // 切到別的 App 或關螢幕時暫停，回來再按繼續
