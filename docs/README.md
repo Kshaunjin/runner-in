@@ -9,6 +9,7 @@
 | [跑步](running.md) | 13 種跑法、強度圖、課表、訓練效益 |
 | [補給](fuel.md) | 14 類補給品、補給時間軸、效果與時機 |
 | [傷痛](injuries.md) | 29 種傷痛、3D 痛點、搜尋、就醫警訊 |
+| [審稿](review.md) | 三份審稿 Word 檔、邀請訊息、審完後怎麼改網站 |
 | [資料與檢查](data-and-checks.md) | 資料欄位、檢查腳本、修改與上線流程 |
 
 線上版：https://kshaunjin.github.io/runner-tip/

@@ -18,7 +18,7 @@
 - **找傷痛的方式**：依部位、搜尋（中文、英文、別名、縮寫），直接點 3D 人體上的紅色痛點，或點肌群列出相關傷痛。
 - **可分享的網址**：`#傷痛id` 直接打開該傷痛，例如 `#itbs`；`#run-跑法id` 打開該跑法，例如 `#run-tempo`；`#fuel-類別id` 打開該類補給品，例如 `#fuel-gel`；`#injuries` 打開傷痛清單。
 
-各功能的詳細說明見 [docs](docs/README.md)，更新紀錄見 [CHANGELOG](CHANGELOG.md)。
+各功能的詳細說明見 [docs](docs/README.md)，更新紀錄見 [CHANGELOG](CHANGELOG.md)，審稿方式與自己修改網站的步驟見 [審稿](docs/review.md)。
 
 全身肌群的痠痛查詢在另一個專案：[酸痛地圖](https://github.com/Kshaunjin/sore-map)。
 
@@ -53,7 +53,9 @@ runner-tip/
 ├── img/                網站圖示與分享預覽圖
 ├── docs/               依功能分類的說明文件
 ├── CHANGELOG.md        更新紀錄
+├── review/             給專業人員批改的審稿文件（Word）
 ├── tools/check.js      資料檢查
+├── tools/build-review.js 產生審稿文件
 ├── tools/build-body.mjs 產生傷痛頁 3D 人體資料
 └── tools/build-figure.py 產生示範人形資料
 ```

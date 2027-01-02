@@ -73,7 +73,7 @@ function form(){const own=s.own||!RACE_DIST.some(a=>a[2]===s.d);
   <div><span class="rl">一包能量膠的碳水</span><label><input type="number" name="c" inputmode="numeric" min="15" max="50" value="${s.c}"> g（看包裝）</label></div>
   <div><label class="rcaf"><input type="checkbox" name="caf"${s.caf?' checked':''}> 使用咖啡因</label></div></form>`}
 function show(){chipsEl.innerHTML='';h2El.textContent='比賽補給計畫';
-  listEl.innerHTML=form()+`<div id="raceOut"></div><ul class="fuelsafe">${FUEL_SAFE.map(t=>`<li>${t}</li>`).join('')}</ul><p class="injnote">一般資訊，不能取代醫師或營養師的建議。<span class="badge">內容審稿中</span></p>`;out()}
+  listEl.innerHTML=form()+`<div id="raceOut"></div><ul class="fuelsafe">${FUEL_SAFE.map(t=>`<li>${t}</li>`).join('')}</ul><p class="injnote">一般資訊，不能取代醫師或營養師的建議。${FREV.by?'':'<span class="badge">內容審稿中</span>'}</p>`;out()}
 listEl.addEventListener('input',e=>{const f=e.target.closest('#raceForm');if(!f)return;const v=k=>f.elements[k].value===''?NaN:+f.elements[k].value;
   if(f.elements.km)s.d=Math.round(v('km')*1000);s.m=Math.round((v('hh')||0)*60+(v('mm')||0));s.c=Math.round(v('c'));s.caf=f.elements.caf.checked?1:0;out()});
 listEl.addEventListener('click',e=>{const b=e.target.closest('[data-rd],[data-rc],[data-copy],[data-raceoff]');if(!b)return;
