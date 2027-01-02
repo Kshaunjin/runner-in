@@ -301,6 +301,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
   .flbot{left:14px;right:14px;bottom:10px}.flbot p{font-size:13px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flbot div{flex-wrap:nowrap;gap:4px}.flbot button{height:38px;padding:0 10px;font-size:13px;white-space:nowrap}
 }
 @media(max-width:360px){.flbot button{padding:0 7px;font-size:12px}}
-/* 跑步、補給：選到的項目用外框，和動作清單一樣 */
+/* 跑步、補給、傷痛：選到的項目用外框，和動作清單一樣 */
 .app.runs .runrow.on{border:1px solid var(--hot);border-radius:10px;box-shadow:none;padding-left:9px;padding-right:9px}
 .app.runs .runrow.on+.det{margin:4px 0 8px;border:0;border-radius:10px}
+.row.injrow[aria-expanded=true]{border:1px solid var(--hot);border-radius:10px;box-shadow:none;padding-left:9px;padding-right:9px}
+.row.injrow[aria-expanded=true]+.det{margin:4px 0 8px;border:0;border-radius:10px}
