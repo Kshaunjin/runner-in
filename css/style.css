@@ -272,3 +272,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .racebox svg{max-height:620px}.racebox path{fill:none;stroke-linecap:round}.racebox .rp1{stroke:#4fd2ff;stroke-opacity:.16;stroke-width:16}.racebox .rp2{stroke:#4fd2ff;stroke-width:2;stroke-dasharray:6 7}.racebox .rg{fill:#ff6a3d}.racebox .re{fill:#fff}.racebox .rt{font-size:14px;font-weight:700}.racebox .ax{font-size:12px}
 @media(max-width:600px){.racebox .rt{font-size:12px}#rcPack{font-size:15px}}
 .racebox .rs{fill:#8dff5a}.racebox .rg.rs{fill:#ff6a3d;stroke:#8dff5a;stroke-width:4}#rcSalt{color:#8dff5a}
+/* 分頁按鈕的圖示：寬螢幕在文字前面，窄螢幕在文字上面 */
+.mode button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;white-space:nowrap}
+.mode svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand{max-width:calc(100% - 480px)}
+@media(max-width:1280px){.mode button{padding:0 10px}.brand{max-width:calc(100% - 430px)}}
+@media(max-width:1120px){
+  .brand{max-width:none}.brand p{display:none}
+  .mode{top:8px;padding:3px;gap:2px;border-radius:16px}.mode button{flex-direction:column;gap:3px;height:42px;min-width:42px;padding:0 6px;border-radius:13px;font-size:12px}
+}
+@media(max-width:360px){.mode{right:6px;gap:0}.mode button{min-width:38px;padding:0 4px}}
