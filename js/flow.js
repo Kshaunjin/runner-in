@@ -1,4 +1,4 @@
-// Runner Tip｜跟著做：把暖身、馬克操、收操整套依序播放，倒數、換邊、自動換下一個
+// Runner Tip｜跟著做：把暖身、馬克操、收操整套依序播放，計時、換邊、自動換下一個
 // 每個動作的秒數寫在 runner.js 清單的第 5 欄：s 一次幾秒、side 1 表示左右各做一次、set 做幾趟
 const FLOW_GAP={ready:5,side:5,set:10};  // 動作前準備、換邊、趟與趟之間的休息（秒）
 // 展開成一步一步：k 是 ready 準備、work 做、side 換邊、set 休息
@@ -10,13 +10,13 @@ const flowMin=items=>Math.round(flowSteps(items).reduce((n,x)=>n+x.s,0)/60);
 if(typeof document!=='undefined'){
 const el=id=>document.getElementById(id),box=el('flow');
 let steps=[],i=0,rem=0,last=0,timer=0,playing=false,items=[],cat='',done=false,sound=true,ac=null,lock=null,beeped=0;
-const K={ready:'準備',side:'換邊',set:'休息'},fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);
+const K={ready:'準備',side:'換邊',set:'休息'};
 function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
 // 跟著做時不讓螢幕關掉（瀏覽器不支援就略過）
 async function wake(v){try{if(v){if(!lock&&navigator.wakeLock){const l=await navigator.wakeLock.request('screen');if(F.on&&playing){lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}else l.release()}}else if(lock){const l=lock;lock=null;l.release()}}catch(e){}}
-function paint(){if(done){el('flStep').textContent='完成';el('flName').textContent=`${cat.name}做完了`;el('flTime').textContent='✓';el('flNext').textContent=cat.id==='warm'?'輕鬆跑可以直接出發；高強度課前，再做馬克操':cat.id==='drill'?'可以開始跑主課表了':'記得喝水，口渴就喝';el('flBar').style.width='100%'}
-  else{const x=steps[i],nx=items[x.n+1],s=Math.max(0,Math.ceil(rem));
-    el('flStep').textContent=`${x.n+1}／${items.length}　${x.k==='work'?x.tag||'開始':K[x.k]}`;el('flName').textContent=x.t[0];el('flTime').textContent=fmt(s);
+function paint(){if(done){el('flStep').textContent='完成';el('flName').textContent=`${cat.name}做完了`;el('flNext').textContent=cat.id==='warm'?'輕鬆跑可以直接出發；高強度課前，再做馬克操':cat.id==='drill'?'可以開始跑主課表了':'記得喝水，口渴就喝';el('flBar').style.width='100%'}
+  else{const x=steps[i],nx=items[x.n+1];
+    el('flStep').textContent=`${x.n+1}／${items.length}　${x.k==='work'?x.tag||'開始':K[x.k]}`;el('flName').textContent=x.t[0];
     el('flNext').textContent=nx?'下一個：'+nx[0]:'最後一個';el('flBar').style.width=(1-rem/x.s)*100+'%';box.dataset.k=x.k}
   box.classList.toggle('done',done);el('flPlay').textContent=done?'再做一次':playing?'暫停':'繼續';el('flPrev').hidden=done;el('flNxt').textContent=done&&cat.id==='warm'?'接著馬克操':'下一個';el('flNxt').hidden=done&&cat.id!=='warm';el('flSnd').hidden=done}
 function enter(n,keep){const was=keep?null:steps[i],x=steps[i=n];rem=x.s;beeped=0;last=Date.now();
